@@ -1,0 +1,26 @@
+import { useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { Link } from '../app/router';
+import { BlogShell } from '../components/SiteShell';
+import { formatDateId } from '../lib/format';
+import { listPublishedPosts } from '../lib/supabase';
+import { useSeo } from '../lib/seo';
+import type { Post } from '../types';
+
+export function BlogPage() {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  useSeo({ title: 'Blog — utaraSU', description: 'Catatan utaraSU tentang proses pilot, SaaS, dan penggunaan AI yang bertanggung jawab.', canonical: '/blog' });
+  useEffect(() => { listPublishedPosts().then((data) => { setPosts(data); setState('ready'); }).catch(() => setState('error')); }, []);
+  return (
+    <BlogShell><main className="inner-page blog-page">
+      <header className="inner-hero"><span className="language-note">Bahasa Indonesia</span><h1>Catatan dari proses membangun.</h1><p>Eksperimen, pembelajaran pilot, dan penggunaan AI yang bertanggung jawab—ditulis dari Medan.</p></header>
+      <section className="page-section">
+        {state === 'loading' && <div className="article-skeleton" aria-label="Memuat artikel"><span /><span /><span /></div>}
+        {state === 'error' && <div className="empty-state" role="alert"><strong>Artikel belum dapat dimuat.</strong><p>Periksa koneksi lalu muat ulang halaman ini.</p></div>}
+        {state === 'ready' && posts.length === 0 && <div className="empty-state"><strong>Belum ada artikel terbit.</strong><p>Tim utaraSU sedang menyiapkan catatan pertama dari proses pilot.</p></div>}
+        {posts.length > 0 && <div className="blog-index">{posts.map((post, index) => <Link className={index === 0 ? 'blog-index__item is-featured' : 'blog-index__item'} to={`/blog/${post.slug}`} key={post.id}><span>{formatDateId(post.published_at)}</span><h2>{post.title}</h2><p>{post.excerpt}</p><ArrowRight aria-hidden="true" /></Link>)}</div>}
+      </section>
+    </main></BlogShell>
+  );
+}

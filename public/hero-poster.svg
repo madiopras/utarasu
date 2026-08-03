@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">utaraSU hero fallback</title>
+  <desc id="desc">Bidang biru gelap dengan jalur node yang menggambarkan teknologi yang saling terhubung.</desc>
+  <rect width="1600" height="1000" fill="#0A3448"/>
+  <g fill="none" stroke="#F3F4F6" stroke-opacity=".15" stroke-width="2">
+    <path d="M-40 760C280 620 330 390 640 510s420 220 1000-150"/>
+    <path d="M-40 870C310 710 520 750 790 600s450-290 880-190"/>
+  </g>
+  <g fill="#C1121F">
+    <circle cx="640" cy="510" r="10"/><circle cx="790" cy="600" r="8"/><circle cx="1220" cy="410" r="7"/>
+  </g>
+</svg>

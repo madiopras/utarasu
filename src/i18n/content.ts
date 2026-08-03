@@ -1,0 +1,251 @@
+import type { Locale, MarketingCopy, ProductCopy } from '../types';
+
+const productsId: ProductCopy[] = [
+  {
+    name: 'utaraSU Agri-Sense',
+    slug: 'agri-sense',
+    sector: 'industry',
+    short: 'Manajemen perkebunan berbasis AI untuk prediksi panen, deteksi penyakit, dan logistik lapangan.',
+    problem: 'Data perkebunan sering tersebar, terlambat, dan sulit diubah menjadi keputusan operasional.',
+    audience: 'Pengelola perkebunan sawit, karet, dan tim operasional lapangan.',
+    capabilities: ['Prediksi hasil panen', 'Analisis foto atau drone untuk indikasi penyakit', 'Koordinasi logistik dan aktivitas lapangan'],
+  },
+  {
+    name: 'utaraSU HRIS',
+    slug: 'hris',
+    sector: 'industry',
+    short: 'Absensi face recognition dan validasi lokasi untuk tim lapangan maupun sales.',
+    problem: 'Kehadiran dan aktivitas tim lapangan sulit diverifikasi dengan sistem absensi biasa.',
+    audience: 'HR, manajer operasional, dan organisasi dengan tenaga kerja tersebar.',
+    capabilities: ['Absensi face recognition', 'Deteksi indikasi fake GPS', 'Ringkasan kedisiplinan dan kehadiran'],
+  },
+  {
+    name: 'Docu-AI',
+    slug: 'docu-ai',
+    sector: 'industry',
+    short: 'Ekstraksi data dari faktur, KTP, dan dokumen fisik untuk mempercepat administrasi.',
+    problem: 'Pemindahan data dari dokumen ke sistem masih lambat dan rawan kesalahan manual.',
+    audience: 'Tim keuangan, administrasi, operasional, dan layanan pelanggan.',
+    capabilities: ['Ekstraksi field dokumen', 'Validasi data untuk review manusia', 'Ekspor terstruktur ke alur kerja perusahaan'],
+  },
+  {
+    name: 'utaraSU EduSmart',
+    slug: 'edusmart',
+    sector: 'education',
+    short: 'Sistem informasi sekolah berbasis cloud untuk PPDB, e-Rapor, dan absensi.',
+    problem: 'Administrasi sekolah terpecah di banyak alat yang tidak saling terhubung.',
+    audience: 'Sekolah, yayasan, kepala sekolah, dan staf administrasi.',
+    capabilities: ['PPDB online', 'Penerbitan e-Rapor', 'Absensi untuk ekosistem sekolah'],
+  },
+  {
+    name: 'AI Auto-Grader & Tutor',
+    slug: 'ai-auto-grader-tutor',
+    sector: 'education',
+    short: 'Asisten guru untuk koreksi soal dan pendamping belajar interaktif di luar kelas.',
+    problem: 'Guru menghabiskan banyak waktu pada tugas koreksi berulang sementara siswa membutuhkan dukungan di luar jam sekolah.',
+    audience: 'Guru, sekolah, lembaga bimbingan belajar, dan siswa.',
+    capabilities: ['Koreksi pilihan ganda', 'Bantuan review esai pendek', 'Chatbot pendamping belajar'],
+  },
+  {
+    name: 'utaraSU CRM & Chatbot',
+    slug: 'crm-chatbot',
+    sector: 'retail',
+    short: 'Pelayanan WhatsApp berbasis AI yang dapat dilatih memahami gaya percakapan lokal.',
+    problem: 'Pertanyaan pelanggan datang berulang dan sering tidak terjawab di luar jam operasional.',
+    audience: 'UMKM, retailer, tim sales, dan layanan pelanggan.',
+    capabilities: ['Respons WhatsApp otomatis', 'Basis pengetahuan bisnis', 'Adaptasi terhadap konteks dan gaya bahasa lokal'],
+  },
+  {
+    name: 'Smart POS',
+    slug: 'smart-pos',
+    sector: 'retail',
+    short: 'Kasir cloud dengan insight permintaan untuk membantu keputusan stok.',
+    problem: 'Data transaksi tersimpan, tetapi belum membantu pemilik usaha mempersiapkan kebutuhan stok berikutnya.',
+    audience: 'Toko, kafe, retailer, dan pemilik usaha dengan inventori harian.',
+    capabilities: ['Transaksi dan inventori', 'Ringkasan pola penjualan', 'Rekomendasi kebutuhan stok berbasis data'],
+  },
+];
+
+const productsEn: ProductCopy[] = [
+  {
+    name: 'utaraSU Agri-Sense', slug: 'agri-sense', sector: 'industry',
+    short: 'AI-assisted plantation management for yield forecasting, disease signals, and field logistics.',
+    problem: 'Plantation data is often fragmented, delayed, and difficult to turn into operational decisions.',
+    audience: 'Palm oil and rubber plantation operators, plus field operations teams.',
+    capabilities: ['Yield forecasting', 'Photo or drone analysis for disease signals', 'Field activity and logistics coordination'],
+  },
+  {
+    name: 'utaraSU HRIS', slug: 'hris', sector: 'industry',
+    short: 'Face-recognition attendance and location validation for field and sales teams.',
+    problem: 'Attendance and field activity are difficult to verify with conventional check-in systems.',
+    audience: 'HR teams, operations managers, and organisations with distributed workforces.',
+    capabilities: ['Face-recognition attendance', 'Fake-GPS signal detection', 'Attendance and discipline summaries'],
+  },
+  {
+    name: 'Docu-AI', slug: 'docu-ai', sector: 'industry',
+    short: 'Data extraction from invoices, identity cards, and physical documents for faster administration.',
+    problem: 'Moving information from documents into business systems remains slow and error-prone.',
+    audience: 'Finance, administration, operations, and customer-service teams.',
+    capabilities: ['Document field extraction', 'Human-review validation', 'Structured export into company workflows'],
+  },
+  {
+    name: 'utaraSU EduSmart', slug: 'edusmart', sector: 'education',
+    short: 'A cloud school-information system for admissions, report cards, and attendance.',
+    problem: 'School administration is fragmented across tools that do not work together.',
+    audience: 'Schools, foundations, principals, and administration teams.',
+    capabilities: ['Online admissions', 'Digital report cards', 'Attendance across the school ecosystem'],
+  },
+  {
+    name: 'AI Auto-Grader & Tutor', slug: 'ai-auto-grader-tutor', sector: 'education',
+    short: 'A teaching assistant for grading support and interactive learning outside the classroom.',
+    problem: 'Teachers spend too much time on repetitive grading while students need support beyond school hours.',
+    audience: 'Teachers, schools, tutoring institutions, and students.',
+    capabilities: ['Multiple-choice grading', 'Short-answer review assistance', 'Interactive learning chatbot'],
+  },
+  {
+    name: 'utaraSU CRM & Chatbot', slug: 'crm-chatbot', sector: 'retail',
+    short: 'AI-assisted WhatsApp support trained around local conversational context.',
+    problem: 'Customer questions repeat and often go unanswered outside operating hours.',
+    audience: 'Small businesses, retailers, sales teams, and customer-service teams.',
+    capabilities: ['Automated WhatsApp responses', 'Business knowledge base', 'Adaptation to local conversational context'],
+  },
+  {
+    name: 'Smart POS', slug: 'smart-pos', sector: 'retail',
+    short: 'A cloud point-of-sale system with demand insight for better stock decisions.',
+    problem: 'Transaction data is recorded but rarely helps owners prepare the next inventory decision.',
+    audience: 'Shops, cafés, retailers, and inventory-led small businesses.',
+    capabilities: ['Transactions and inventory', 'Sales-pattern summaries', 'Data-informed stock recommendations'],
+  },
+];
+
+export const content: Record<Locale, MarketingCopy> = {
+  id: {
+    locale: 'id', languageName: 'Bahasa Indonesia',
+    nav: { about: 'Tentang', solutions: 'Solusi', blog: 'Blog', contact: 'Kontak', menu: 'Buka menu', close: 'Tutup menu', language: 'Pilih bahasa' },
+    hero: {
+      eyebrow: 'Program pilot utaraSU',
+      title: 'AI yang paham cara kerja Sumatera.',
+      body: 'Kami membangun SaaS dan solusi AI untuk perkebunan, sekolah, perusahaan, dan UMKM—dimulai dari persoalan yang benar-benar terjadi di lapangan.',
+      cta: 'Mulai percakapan',
+    },
+    home: {
+      bridge: 'Teknologi global seharusnya terasa dekat ketika dipakai.',
+      bridgeBody: 'utaraSU menerjemahkan kemampuan AI menjadi alat kerja yang selaras dengan proses, bahasa, dan tantangan organisasi di Sumatera.',
+      sectorsTitle: 'Tiga sektor. Satu cara kerja yang membumi.',
+      sectorsBody: 'Pilih konteks Anda. Kami memulai dari alur kerja yang ada, lalu menguji solusi dalam program pilot yang terukur.',
+      solutionsTitle: 'Solusi yang sedang kami uji bersama pengguna.',
+      solutionsBody: 'Setiap produk berstatus Pilot. Fitur dan ruang lingkup akhirnya mengikuti kebutuhan serta hasil validasi di lapangan.',
+      processTitle: 'Mulai kecil. Buktikan kegunaan. Baru bertumbuh.',
+      processBody: 'Kami tidak memulai dari transformasi besar. Kami memilih satu masalah, membangun pilot, dan menilai hasilnya bersama tim Anda.',
+      localTitle: 'AI lokal bukan sekadar bahasa. Ia memahami konteks kerja.',
+      localBody: 'Dari istilah perkebunan sampai gaya percakapan pelanggan, konteks lokal membantu teknologi menjawab dengan lebih relevan—tetap dengan batas dan review manusia.',
+      insightsTitle: 'Catatan dari proses membangun.',
+      insightsBody: 'Blog utaraSU membahas eksperimen, pembelajaran pilot, dan penggunaan AI yang bertanggung jawab. Artikel tersedia dalam Bahasa Indonesia.',
+      finalTitle: 'Punya satu masalah yang layak diuji?',
+      finalBody: 'Ceritakan alur kerja yang paling menghambat tim Anda. Kita mulai dari sana.',
+    },
+    sectors: {
+      industry: { label: 'Perusahaan & industri', description: 'Perkebunan, manufaktur, HR lapangan, dan administrasi dokumen.' },
+      education: { label: 'Sekolah & pendidikan', description: 'Administrasi sekolah, pekerjaan guru, dan dukungan belajar.' },
+      retail: { label: 'UMKM & retail', description: 'Pelayanan pelanggan, transaksi, inventori, dan keputusan stok.' },
+    },
+    process: [
+      { title: 'Dengar', body: 'Petakan satu alur kerja, pengguna, dan hambatan yang nyata.' },
+      { title: 'Rancang', body: 'Tentukan lingkup pilot yang kecil, jelas, dan dapat dinilai.' },
+      { title: 'Uji', body: 'Jalankan bersama pengguna dan catat apa yang benar-benar membantu.' },
+      { title: 'Tumbuhkan', body: 'Perluas hanya setelah nilai dan batas solusi dipahami.' },
+    ],
+    products: productsId,
+    common: { pilot: 'Pilot', viewSolution: 'Lihat solusi', allSolutions: 'Lihat semua solusi', startConversation: 'Mulai percakapan', contactTeam: 'Hubungi tim', readBlog: 'Buka blog', noArticles: 'Belum ada artikel terbit.', noArticlesBody: 'Tim utaraSU sedang menyiapkan catatan pertama dari proses pilot.', back: 'Kembali', problem: 'Masalah yang ditangani', audience: 'Untuk siapa', capabilities: 'Kemampuan pilot', status: 'Status', next: 'Langkah berikutnya' },
+    about: {
+      title: 'Teknologi yang tumbuh dari konteks lokal.',
+      intro: 'utaraSU adalah perusahaan SaaS dan solusi AI dari Medan yang menghubungkan kemampuan teknologi global dengan kebutuhan organisasi di Sumatera.',
+      visionTitle: 'Visi kami',
+      vision: 'Menjadi pelopor layanan SaaS dan solusi AI yang memadukan kecanggihan teknologi global dengan kearifan lokal di Pulau Sumatera.',
+      approachTitle: 'Cara kami bekerja',
+      approach: 'Kami memulai dari pilot: satu masalah, satu kelompok pengguna, satu hasil yang dapat dievaluasi. Pendekatan ini menjaga investasi tetap fokus dan keputusan tetap berdasarkan penggunaan nyata.',
+      placeTitle: 'Berakar di Medan',
+      place: 'Kedekatan dengan pengguna membantu kami memahami bahasa, ritme operasional, dan kondisi lapangan yang sering hilang dari perangkat lunak generik.',
+    },
+    contact: {
+      title: 'Mari mulai dari satu masalah.',
+      intro: 'Jelaskan alur kerja yang ingin Anda perbaiki. Pesan akan disiapkan untuk dikirim melalui WhatsApp ke tim utaraSU.',
+      name: 'Nama lengkap', organization: 'Organisasi', interest: 'Solusi yang diminati', message: 'Ceritakan kebutuhan Anda', consent: 'Saya setuju informasi ini digunakan untuk menindaklanjuti permintaan saya.', sendWhatsapp: 'Kirim lewat WhatsApp', emailUs: 'Kirim email', addressLabel: 'Alamat',
+    },
+    privacy: {
+      title: 'Privasi yang sederhana dan jelas.',
+      intro: 'Halaman ini menjelaskan prinsip awal pengelolaan data kontak utaraSU. Kebijakan legal final akan diselaraskan sebelum produksi.',
+      collectedTitle: 'Data yang Anda berikan', collected: 'Nama, organisasi, kontak, solusi yang diminati, serta isi pesan yang Anda kirim secara sukarela.',
+      usageTitle: 'Cara kami menggunakannya', usage: 'Data digunakan untuk merespons pertanyaan, menilai kecocokan pilot, dan melanjutkan komunikasi yang Anda minta.',
+      controlTitle: 'Kendali Anda', control: 'Anda dapat meminta koreksi atau penghapusan data melalui support@utarasu.com.',
+    },
+    footer: { statement: 'Elevating Sumatra’s Digital Future.', address: 'Jl Istiqomah No.42, Helvetia Timur, Medan 20124', channels: 'Instagram · Facebook · YouTube · LinkedIn', pendingLinks: 'Tautan akun resmi akan ditambahkan setelah dikonfirmasi.' },
+  },
+  en: {
+    locale: 'en', languageName: 'English',
+    nav: { about: 'About', solutions: 'Solutions', blog: 'Blog', contact: 'Contact', menu: 'Open menu', close: 'Close menu', language: 'Choose language' },
+    hero: {
+      eyebrow: 'utaraSU pilot programme',
+      title: 'AI built for how Sumatra works.',
+      body: 'We build SaaS and AI solutions for plantations, schools, companies, and small businesses—starting with problems that genuinely happen in the field.',
+      cta: 'Start a conversation',
+    },
+    home: {
+      bridge: 'Global technology should feel local when people use it.',
+      bridgeBody: 'utaraSU turns AI capability into practical tools aligned with the processes, language, and operating realities of organisations across Sumatra.',
+      sectorsTitle: 'Three sectors. One grounded way of working.',
+      sectorsBody: 'Choose your context. We begin with the workflow you already have, then test a focused solution through a measurable pilot.',
+      solutionsTitle: 'Solutions we are testing with real users.',
+      solutionsBody: 'Every product is currently in Pilot. Final features and scope will follow field validation and the needs of each organisation.',
+      processTitle: 'Start small. Prove usefulness. Then grow.',
+      processBody: 'We do not begin with a sweeping transformation. We choose one problem, build a pilot, and evaluate it alongside your team.',
+      localTitle: 'Local AI is more than language. It understands working context.',
+      localBody: 'From plantation terminology to customer conversation styles, local context helps technology respond more appropriately—with clear limits and human review.',
+      insightsTitle: 'Notes from the building process.',
+      insightsBody: 'The utaraSU blog covers experiments, lessons from pilots, and responsible AI use. Articles are currently available in Bahasa Indonesia.',
+      finalTitle: 'Have one problem worth testing?',
+      finalBody: 'Tell us which workflow slows your team down most. We can start there.',
+    },
+    sectors: {
+      industry: { label: 'Company & industry', description: 'Plantations, manufacturing, field HR, and document administration.' },
+      education: { label: 'Schools & education', description: 'School administration, teachers’ workloads, and learning support.' },
+      retail: { label: 'Small business & retail', description: 'Customer service, transactions, inventory, and stock decisions.' },
+    },
+    process: [
+      { title: 'Listen', body: 'Map one real workflow, its users, and the friction around it.' },
+      { title: 'Design', body: 'Define a focused pilot with a clear boundary and evaluation method.' },
+      { title: 'Test', body: 'Run it with users and document what genuinely helps.' },
+      { title: 'Grow', body: 'Expand only after the value and limits are understood.' },
+    ],
+    products: productsEn,
+    common: { pilot: 'Pilot', viewSolution: 'View solution', allSolutions: 'View all solutions', startConversation: 'Start a conversation', contactTeam: 'Contact the team', readBlog: 'Open the blog', noArticles: 'No articles have been published yet.', noArticlesBody: 'The utaraSU team is preparing its first notes from the pilot process.', back: 'Back', problem: 'Problem addressed', audience: 'Who it is for', capabilities: 'Pilot capabilities', status: 'Status', next: 'Next step' },
+    about: {
+      title: 'Technology shaped by local context.',
+      intro: 'utaraSU is a SaaS and AI-solutions company from Medan, connecting global technology with the needs of organisations across Sumatra.',
+      visionTitle: 'Our vision', vision: 'To pioneer SaaS and AI services that combine globally capable technology with the local knowledge of Sumatra.',
+      approachTitle: 'How we work', approach: 'We begin with a pilot: one problem, one user group, and one outcome that can be evaluated. This keeps investment focused and decisions grounded in real use.',
+      placeTitle: 'Rooted in Medan', place: 'Working close to users helps us understand the language, operational rhythms, and field conditions that generic software often misses.',
+    },
+    contact: {
+      title: 'Let’s begin with one problem.', intro: 'Describe the workflow you want to improve. Your message will be prepared for WhatsApp and sent to the utaraSU team.', name: 'Full name', organization: 'Organisation', interest: 'Solution of interest', message: 'Describe what you need', consent: 'I agree that this information may be used to respond to my request.', sendWhatsapp: 'Send via WhatsApp', emailUs: 'Send an email', addressLabel: 'Address',
+    },
+    privacy: {
+      title: 'Privacy, stated simply.', intro: 'This page explains utaraSU’s initial approach to contact data. The final legal policy will be aligned before production.',
+      collectedTitle: 'Data you provide', collected: 'Your name, organisation, contact details, solution interest, and the message you choose to send.',
+      usageTitle: 'How we use it', usage: 'We use the data to answer questions, assess pilot fit, and continue the communication you requested.',
+      controlTitle: 'Your control', control: 'You may request a correction or deletion by emailing support@utarasu.com.',
+    },
+    footer: { statement: 'Elevating Sumatra’s Digital Future.', address: 'Jl Istiqomah No.42, Helvetia Timur, Medan 20124', channels: 'Instagram · Facebook · YouTube · LinkedIn', pendingLinks: 'Official account links will be added once confirmed.' },
+  },
+};
+
+export const isLocale = (value: string | undefined): value is Locale => value === 'id' || value === 'en';
+
+export const marketingPath = (locale: Locale, page: 'home' | 'about' | 'solutions' | 'contact' | 'privacy', slug?: string) => {
+  const segments = {
+    id: { home: '', about: 'tentang', solutions: 'solusi', contact: 'kontak', privacy: 'privasi' },
+    en: { home: '', about: 'about', solutions: 'solutions', contact: 'contact', privacy: 'privacy' },
+  } as const;
+  const suffix = slug ? `/${slug}` : '';
+  return `/${locale}${segments[locale][page] ? `/${segments[locale][page]}` : ''}${suffix}`;
+};

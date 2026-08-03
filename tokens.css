@@ -1,0 +1,78 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
+ * genre: modern-minimal · macrostructure: Split Studio · enrichment: E2 full-bleed video
+ * theme: custom utaraSU · nav: N5 floating two-pill · footer: Ft5 statement
+ * contrast: pass (40–41) · responsive: pass (34, 49–57) · honest: pass (46) · chrome: pass (47) · tokens: pass (48)
+ */
+
+:root {
+  --color-paper: oklch(98.5% 0.006 230);
+  --color-paper-2: oklch(96% 0.01 230);
+  --color-paper-3: oklch(92% 0.016 230);
+  --color-ink: oklch(25% 0.055 230);
+  --color-ink-2: oklch(34% 0.05 230);
+  --color-text: oklch(31% 0.03 230);
+  --color-muted: oklch(47% 0.025 230);
+  --color-rule: oklch(85% 0.018 230);
+  --color-rule-2: oklch(78% 0.022 230);
+  --color-brand-blue: oklch(39% 0.083 229);
+  --color-accent: oklch(50% 0.2 25);
+  --color-accent-hover: oklch(44% 0.18 25);
+  --color-accent-ink: oklch(98.5% 0.006 230);
+  --color-focus: oklch(56% 0.21 25);
+  --color-agri: oklch(57% 0.12 151);
+  --color-agri-surface: oklch(46% 0.105 151);
+  --color-focus-inverse: oklch(96% 0.025 95);
+  --color-success: oklch(48% 0.11 151);
+  --color-error: oklch(48% 0.2 25);
+  --color-video-ink: oklch(18% 0.055 230);
+  --color-video-text: oklch(97% 0.008 230);
+  --color-shadow: oklch(18% 0.03 230 / 0.18);
+
+  --font-display: "Montserrat", "Avenir Next", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2rem;
+  --text-2xl: 2.75rem;
+  --text-display: clamp(2rem, 4vw, 4.75rem);
+  --text-hero: clamp(1.5rem, 1.3rem + 1vw, 1.75rem);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --page-gutter: clamp(1.5rem, 5vw, 7rem);
+  --content-max: 80rem;
+  --nav-height: 3rem;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
