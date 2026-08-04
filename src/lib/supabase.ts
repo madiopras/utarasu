@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Post, PostSummary } from '../types';
+import type { Post, PostSummary } from '../types.js';
 
 const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL?.trim();
 const supabasePublishableKey = (

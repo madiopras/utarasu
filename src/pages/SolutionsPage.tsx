@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import { Link } from '../app/router';
-import { ProductDossier, SectionIntro } from '../components/PublicBlocks';
-import { SiteShell } from '../components/SiteShell';
-import { content, marketingPath } from '../i18n/content';
-import { useSeo } from '../lib/seo';
-import type { Locale, ProductSector } from '../types';
+import { Link } from '../app/router.js';
+import { ProductDossier, SectionIntro } from '../components/PublicBlocks.js';
+import { SiteShell } from '../components/SiteShell.js';
+import { content, marketingPath } from '../i18n/content.js';
+import { useSeo } from '../lib/seo.js';
+import type { Locale, ProductSector } from '../types.js';
 
 export function SolutionsPage({ locale }: { locale: Locale }) {
   const copy = content[locale];

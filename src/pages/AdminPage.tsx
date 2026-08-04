@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Archive, ArrowLeft, Eye, FilePlus2, LogOut, Save, Upload } from 'lucide-react';
-import { Link, useNavigate, useParams } from '../app/router';
-import { MarkdownContent } from '../components/MarkdownContent';
-import { slugify } from '../lib/format';
-import { COVER_ACCEPT, SOCIAL_ACCEPT, CoverValidationError, prepareCoverUpload, prepareSocialUpload } from '../lib/media';
-import { isSupabaseConfigured, publicMediaUrl, supabase } from '../lib/supabase';
-import { useSeo } from '../lib/seo';
-import type { Post } from '../types';
+import { Link, useNavigate, useParams } from '../app/router.js';
+import { MarkdownContent } from '../components/MarkdownContent.js';
+import { slugify } from '../lib/format.js';
+import { COVER_ACCEPT, SOCIAL_ACCEPT, CoverValidationError, prepareCoverUpload, prepareSocialUpload } from '../lib/media.js';
+import { isSupabaseConfigured, publicMediaUrl, supabase } from '../lib/supabase.js';
+import { useSeo } from '../lib/seo.js';
+import type { Post } from '../types.js';
 
 const columns = 'id,slug,title,excerpt,content_md,status,tags,cover_image_path,cover_image_alt,social_image_path,social_image_alt,seo_title,seo_description,author_name,author_id,updated_by,published_at,created_at,updated_at';
 

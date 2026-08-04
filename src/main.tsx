@@ -4,9 +4,9 @@ import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import App from './App';
-import { InitialDataProvider, type PublicInitialData } from './app/initial-data';
-import { RouterProvider } from './app/router';
+import App from './App.js';
+import { InitialDataProvider, type PublicInitialData } from './app/initial-data.js';
+import { RouterProvider } from './app/router.js';
 import './styles/app.css';
 
 declare global {

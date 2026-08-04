@@ -1,17 +1,17 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, useLocation } from './app/router';
-import { resolvePublicRoute } from './app/public-routes';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { HomePage } from './pages/HomePage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { PrivacyPage } from './pages/PrivacyPage';
-import { SolutionDetailPage } from './pages/SolutionDetailPage';
-import { SolutionsPage } from './pages/SolutionsPage';
+import { Navigate, useLocation } from './app/router.js';
+import { resolvePublicRoute } from './app/public-routes.js';
+import { AboutPage } from './pages/AboutPage.js';
+import { ContactPage } from './pages/ContactPage.js';
+import { HomePage } from './pages/HomePage.js';
+import { NotFoundPage } from './pages/NotFoundPage.js';
+import { PrivacyPage } from './pages/PrivacyPage.js';
+import { SolutionDetailPage } from './pages/SolutionDetailPage.js';
+import { SolutionsPage } from './pages/SolutionsPage.js';
 
-const AdminPage = lazy(() => import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })));
-const BlogPage = lazy(() => import('./pages/BlogPage').then((module) => ({ default: module.BlogPage })));
-const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage').then((module) => ({ default: module.BlogArticlePage })));
+const AdminPage = lazy(() => import('./pages/AdminPage.js').then((module) => ({ default: module.AdminPage })));
+const BlogPage = lazy(() => import('./pages/BlogPage.js').then((module) => ({ default: module.BlogPage })));
+const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage.js').then((module) => ({ default: module.BlogArticlePage })));
 
 function LocaleRedirect() {
   const stored = typeof window === 'undefined' ? null : localStorage.getItem('utarasu-locale');

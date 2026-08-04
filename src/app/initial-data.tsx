@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { Post, PostSummary } from '../types';
+import type { Post, PostSummary } from '../types.js';
 
 export interface PublicInitialData {
   pathname: string;

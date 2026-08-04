@@ -1,9 +1,9 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { Link, Navigate, useParams } from '../app/router';
-import { SiteShell } from '../components/SiteShell';
-import { content, marketingPath } from '../i18n/content';
-import { useSeo } from '../lib/seo';
-import type { Locale } from '../types';
+import { Link, Navigate, useParams } from '../app/router.js';
+import { SiteShell } from '../components/SiteShell.js';
+import { content, marketingPath } from '../i18n/content.js';
+import { useSeo } from '../lib/seo.js';
+import type { Locale } from '../types.js';
 
 export function SolutionDetailPage({ locale }: { locale: Locale }) {
   const { slug } = useParams();

@@ -1,4 +1,4 @@
-import type { Post, PostSummary } from '../types';
+import type { Post, PostSummary } from '../types.js';
 
 export const serverPostColumns = 'id,slug,title,excerpt,content_md,status,tags,cover_image_path,cover_image_alt,social_image_path,social_image_alt,seo_title,seo_description,author_name,author_id,updated_by,published_at,created_at,updated_at';
 export const serverPostSummaryColumns = 'id,slug,title,excerpt,status,tags,cover_image_path,cover_image_alt,social_image_path,social_image_alt,seo_title,seo_description,author_name,author_id,updated_by,published_at,created_at,updated_at';

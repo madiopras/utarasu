@@ -1,5 +1,5 @@
-import { content, marketingPath } from '../i18n/content';
-import type { Locale } from '../types';
+import { content, marketingPath } from '../i18n/content.js';
+import type { Locale } from '../types.js';
 
 export type MarketingPage = 'home' | 'about' | 'solutions' | 'contact' | 'privacy';
 

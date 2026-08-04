@@ -1,4 +1,4 @@
-import type { Locale, MarketingCopy, ProductCopy } from '../types';
+import type { Locale, MarketingCopy, ProductCopy } from '../types.js';
 
 const productsId: ProductCopy[] = [
   {

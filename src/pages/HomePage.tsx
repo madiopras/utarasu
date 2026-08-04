@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useInitialData } from '../app/initial-data';
-import { Link } from '../app/router';
-import { Hero } from '../components/Hero';
-import { ProductDossier, SectionIntro, SectorIndex } from '../components/PublicBlocks';
-import { SiteShell } from '../components/SiteShell';
-import { content, marketingPath } from '../i18n/content';
-import { formatDateId } from '../lib/format';
-import { useSeo } from '../lib/seo';
-import type { Locale, PostSummary } from '../types';
+import { useInitialData } from '../app/initial-data.js';
+import { Link } from '../app/router.js';
+import { Hero } from '../components/Hero.js';
+import { ProductDossier, SectionIntro, SectorIndex } from '../components/PublicBlocks.js';
+import { SiteShell } from '../components/SiteShell.js';
+import { content, marketingPath } from '../i18n/content.js';
+import { formatDateId } from '../lib/format.js';
+import { useSeo } from '../lib/seo.js';
+import type { Locale, PostSummary } from '../types.js';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = content[locale];
@@ -25,7 +25,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (serverPosts) return;
-    import('../lib/supabase').then(({ listPublishedPosts }) => listPublishedPosts()).then((data) => setPosts(data.slice(0, 3))).catch(() => setPosts([]));
+    import('../lib/supabase.js').then(({ listPublishedPosts }) => listPublishedPosts()).then((data) => setPosts(data.slice(0, 3))).catch(() => setPosts([]));
   }, [serverPosts]);
 
   return (

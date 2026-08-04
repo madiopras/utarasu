@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { Link, NavLink, useLocation } from '../app/router';
-import { content, marketingPath } from '../i18n/content';
-import type { Locale } from '../types';
+import { Link, NavLink, useLocation } from '../app/router.js';
+import { content, marketingPath } from '../i18n/content.js';
+import type { Locale } from '../types.js';
 
 const contact = {
   phoneDisplay: '0813 9643 3364',

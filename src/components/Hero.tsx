@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
-import { Link } from '../app/router';
-import { content, marketingPath } from '../i18n/content';
-import type { Locale } from '../types';
+import { Link } from '../app/router.js';
+import { content, marketingPath } from '../i18n/content.js';
+import type { Locale } from '../types.js';
 
 export function Hero({ locale }: { locale: Locale }) {
   const copy = content[locale];

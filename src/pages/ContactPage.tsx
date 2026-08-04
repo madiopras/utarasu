@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Mail, MapPin, MessageCircle } from 'lucide-react';
-import { SiteShell } from '../components/SiteShell';
-import { content, marketingPath } from '../i18n/content';
-import { useSeo } from '../lib/seo';
-import type { Locale } from '../types';
+import { SiteShell } from '../components/SiteShell.js';
+import { content, marketingPath } from '../i18n/content.js';
+import { useSeo } from '../lib/seo.js';
+import type { Locale } from '../types.js';
 
 export function ContactPage({ locale }: { locale: Locale }) {
   const copy = content[locale];

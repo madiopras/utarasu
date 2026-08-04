@@ -1,7 +1,7 @@
 import { ArrowRight, Bot, Building2, GraduationCap, ScanText, ShoppingBag, Sprout, Users } from 'lucide-react';
-import { Link } from '../app/router';
-import { content, marketingPath } from '../i18n/content';
-import type { Locale, ProductCopy, ProductSector } from '../types';
+import { Link } from '../app/router.js';
+import { content, marketingPath } from '../i18n/content.js';
+import type { Locale, ProductCopy, ProductSector } from '../types.js';
 
 const sectorIcons = { industry: Building2, education: GraduationCap, retail: ShoppingBag };
 const productIcons = { 'agri-sense': Sprout, hris: Users, 'docu-ai': ScanText, edusmart: GraduationCap, 'ai-auto-grader-tutor': Bot, 'crm-chatbot': Bot, 'smart-pos': ShoppingBag };

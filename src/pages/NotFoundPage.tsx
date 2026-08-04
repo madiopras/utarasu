@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link, useLocation } from '../app/router';
-import { SiteShell } from '../components/SiteShell';
-import { marketingPath } from '../i18n/content';
-import { useSeo } from '../lib/seo';
-import type { Locale } from '../types';
+import { Link, useLocation } from '../app/router.js';
+import { SiteShell } from '../components/SiteShell.js';
+import { marketingPath } from '../i18n/content.js';
+import { useSeo } from '../lib/seo.js';
+import type { Locale } from '../types.js';
 
 export function NotFoundPage() {
   const location = useLocation();

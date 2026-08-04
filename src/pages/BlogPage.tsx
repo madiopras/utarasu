@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useInitialData } from '../app/initial-data';
-import { Link } from '../app/router';
-import { BlogShell } from '../components/SiteShell';
-import { formatDateId } from '../lib/format';
-import { listPublishedPosts } from '../lib/supabase';
-import { useSeo } from '../lib/seo';
-import type { PostSummary } from '../types';
+import { useInitialData } from '../app/initial-data.js';
+import { Link } from '../app/router.js';
+import { BlogShell } from '../components/SiteShell.js';
+import { formatDateId } from '../lib/format.js';
+import { listPublishedPosts } from '../lib/supabase.js';
+import { useSeo } from '../lib/seo.js';
+import type { PostSummary } from '../types.js';
 
 export function BlogPage() {
   const initialData = useInitialData();

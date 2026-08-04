@@ -1,8 +1,8 @@
-import { alternateMarketingPath, resolvePublicRoute, type PublicRoute } from '../app/public-routes';
-import { content } from '../i18n/content';
-import type { PublicInitialData } from '../app/initial-data';
-import type { Locale, Post } from '../types';
-import { serverMediaUrl } from './supabase-rest';
+import { alternateMarketingPath, resolvePublicRoute, type PublicRoute } from '../app/public-routes.js';
+import { content } from '../i18n/content.js';
+import type { PublicInitialData } from '../app/initial-data.js';
+import type { Locale, Post } from '../types.js';
+import { serverMediaUrl } from './supabase-rest.js';
 
 export interface ServerSeo {
   title: string;

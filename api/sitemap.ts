@@ -1,4 +1,4 @@
-import { buildSitemap } from '../src/server/sitemap';
+import { buildSitemap } from '../src/server/sitemap.js';
 
 const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://utarasu.com').replace(/\/$/, '');
 

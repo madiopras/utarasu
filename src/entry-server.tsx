@@ -1,12 +1,12 @@
 import { PassThrough } from 'node:stream';
 import { StrictMode } from 'react';
 import { renderToPipeableStream } from 'react-dom/server';
-import App from './App';
-import { InitialDataProvider, type PublicInitialData } from './app/initial-data';
-import { resolvePublicRoute } from './app/public-routes';
-import { RouterProvider } from './app/router';
-import { getPublishedPostServer, listPublishedPostsServer } from './server/supabase-rest';
-import { buildServerSeo } from './server/seo-head';
+import App from './App.js';
+import { InitialDataProvider, type PublicInitialData } from './app/initial-data.js';
+import { resolvePublicRoute } from './app/public-routes.js';
+import { RouterProvider } from './app/router.js';
+import { getPublishedPostServer, listPublishedPostsServer } from './server/supabase-rest.js';
+import { buildServerSeo } from './server/seo-head.js';
 
 export interface RenderedPage {
   html: string;
@@ -74,4 +74,4 @@ export function injectRenderedPage(template: string, page: RenderedPage): string
     .replace('<div id="root"></div>', `<div id="root">${page.html}</div>\n    <script>window.__UTARASU_DATA__=${serialized}</script>`);
 }
 
-export { buildSitemap } from './server/sitemap';
+export { buildSitemap } from './server/sitemap.js';

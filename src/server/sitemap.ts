@@ -1,6 +1,6 @@
-import { publicMarketingPaths } from '../app/public-routes';
-import type { PostSummary } from '../types';
-import { listPublishedPostsServer, serverMediaUrl } from './supabase-rest';
+import { publicMarketingPaths } from '../app/public-routes.js';
+import type { PostSummary } from '../types.js';
+import { listPublishedPostsServer, serverMediaUrl } from './supabase-rest.js';
 
 function xml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');

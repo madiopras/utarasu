@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useInitialData } from '../app/initial-data';
-import { Link, useParams } from '../app/router';
-import { MarkdownContent } from '../components/MarkdownContent';
-import { BlogShell } from '../components/SiteShell';
-import { formatDateId } from '../lib/format';
-import { getPublishedPost, publicMediaUrl } from '../lib/supabase';
-import { articleStructuredData, useSeo } from '../lib/seo';
-import type { Post } from '../types';
+import { useInitialData } from '../app/initial-data.js';
+import { Link, useParams } from '../app/router.js';
+import { MarkdownContent } from '../components/MarkdownContent.js';
+import { BlogShell } from '../components/SiteShell.js';
+import { formatDateId } from '../lib/format.js';
+import { getPublishedPost, publicMediaUrl } from '../lib/supabase.js';
+import { articleStructuredData, useSeo } from '../lib/seo.js';
+import type { Post } from '../types.js';
 
 export function BlogArticlePage() {
   const { slug = '' } = useParams();

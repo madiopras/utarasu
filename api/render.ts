@@ -1,4 +1,4 @@
-import { injectRenderedPage, renderPage } from '../src/entry-server';
+import { injectRenderedPage, renderPage } from '../src/entry-server.js';
 
 function pathnameFromRequest(request: Request): string {
   const url = new URL(request.url);
