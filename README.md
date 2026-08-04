@@ -62,6 +62,20 @@ flowchart TD
 
 Mermaid berjalan dengan `securityLevel: strict`. Raw HTML tidak diaktifkan. Syntax diagram yang tidak valid menampilkan error dan sumber diagram di preview sehingga dapat diperbaiki sebelum artikel diterbitkan.
 
+## Spesifikasi cover artikel
+
+Semua cover wajib menggunakan rasio `16:9`.
+
+| Format | Resolusi / kanvas | Batas file |
+| --- | --- | --- |
+| JPEG | Disarankan 1600 × 900 px; diterima 1200 × 675 sampai 3200 × 1800 px | 5 MB |
+| PNG | Disarankan 1600 × 900 px; diterima 1200 × 675 sampai 3200 × 1800 px | 5 MB |
+| WebP | Disarankan 1600 × 900 px; diterima 1200 × 675 sampai 3200 × 1800 px | 5 MB |
+| AVIF | Disarankan 1600 × 900 px; diterima 1200 × 675 sampai 3200 × 1800 px | 5 MB |
+| SVG | Wajib memiliki `viewBox` 16:9; disarankan `viewBox="0 0 1600 900"` | 1 MB |
+
+SVG disanitasi sebelum upload. Script, event handler, embedded external image/media, `foreignObject`, inline style, dan referensi URL eksternal dihapus. Setelah deployment kode terbaru, jalankan migration `supabase/migrations/202608040001_allow_svg_blog_covers.sql` pada project Supabase yang sudah ada.
+
 ## Deployment Vercel
 
 Project sudah dilengkapi `vercel.json` untuk build Vite dan fallback seluruh deep link SPA ke `index.html`.

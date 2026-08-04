@@ -118,3 +118,38 @@ test('modern Markdown renders table, highlighted code, and Mermaid flowchart', a
   await expect(copyButton.getByText('Tersalin')).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('SVG cover validation enforces 16:9 and removes active content', async ({ page }) => {
+  await page.goto('/admin/posts');
+  await expect(page.getByRole('heading', { name: 'Masuk ke CMS' })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const modulePath = '/src/lib/media.ts';
+    const { prepareCoverUpload } = await import(modulePath);
+    const unsafeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><script>alert(1)</script><image href="https://example.com/tracker.png"/><rect width="1600" height="900" fill="#0a4d68" style="filter:url(https://example.com/filter)"/></svg>';
+    const prepared = await prepareCoverUpload(new File([unsafeSvg], 'cover.svg', { type: 'image/svg+xml' }));
+    const cleaned = await prepared.file.text();
+    let invalidRatioRejected = false;
+    try {
+      await prepareCoverUpload(new File(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg>'], 'square.svg', { type: 'image/svg+xml' }));
+    } catch {
+      invalidRatioRejected = true;
+    }
+    return {
+      extension: prepared.extension,
+      mime: prepared.file.type,
+      scriptRemoved: !cleaned.includes('<script'),
+      externalReferenceRemoved: !cleaned.includes('example.com'),
+      inlineStyleRemoved: !cleaned.includes('style='),
+      invalidRatioRejected,
+    };
+  });
+
+  expect(result).toEqual({
+    extension: 'svg',
+    mime: 'image/svg+xml',
+    scriptRemoved: true,
+    externalReferenceRemoved: true,
+    inlineStyleRemoved: true,
+    invalidRatioRejected: true,
+  });
+});

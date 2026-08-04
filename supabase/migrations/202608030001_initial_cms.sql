@@ -107,7 +107,7 @@ using (public.current_user_role() in ('admin', 'editor'))
 with check (public.current_user_role() in ('admin', 'editor') and updated_by = auth.uid());
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('blog-media', 'blog-media', true, 5000000, array['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+values ('blog-media', 'blog-media', true, 5000000, array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 create policy "public reads blog media"
