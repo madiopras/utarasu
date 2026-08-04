@@ -34,6 +34,34 @@ const product: string = 'utaraSU';
 
 Bahasa umum seperti JavaScript, TypeScript, JSX/TSX, Python, SQL, JSON, Bash, CSS, HTML/XML, Java, Go, Rust, PHP, Ruby, Swift, Kotlin, C, dan C++ didukung. Code block tanpa nama bahasa tetap tampil sebagai plain text. Deteksi otomatis sengaja dimatikan agar hasil highlight konsisten. Setiap code block memiliki label bahasa, horizontal scroll pada layar kecil, dan tombol salin.
 
+### Tabel
+
+Gunakan format GitHub Flavored Markdown. Tabel otomatis dapat digeser horizontal pada layar kecil:
+
+```markdown
+| Produk | Sektor | Status |
+| --- | --- | --- |
+| Agri-Sense | Perkebunan | Pilot |
+| EduCore | Pendidikan | Pilot |
+```
+
+### Diagram Mermaid
+
+Gunakan fenced code block dengan bahasa `mermaid`. Diagram dimuat secara dinamis hanya pada artikel yang membutuhkannya:
+
+````markdown
+```mermaid
+flowchart TD
+    accTitle: Alur validasi data pilot
+    accDescr: Data diperiksa sebelum diproses oleh AI
+    A[Data masuk] --> B{Valid?}
+    B -->|Ya| C[Proses AI]
+    B -->|Tidak| D[Periksa kembali]
+```
+````
+
+Mermaid berjalan dengan `securityLevel: strict`. Raw HTML tidak diaktifkan. Syntax diagram yang tidak valid menampilkan error dan sumber diagram di preview sehingga dapat diperbaiki sebelum artikel diterbitkan.
+
 ## Deployment Vercel
 
 Project sudah dilengkapi `vercel.json` untuk build Vite dan fallback seluruh deep link SPA ke `index.html`.

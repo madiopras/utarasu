@@ -24,6 +24,7 @@ test('language switch preserves marketing context', async ({ page }) => {
 });
 
 test('blog stays Indonesian and configured CMS requires authentication', async ({ page }) => {
+  await page.route('**/rest/v1/posts*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.goto('/blog');
   await expect(page.locator('html')).toHaveAttribute('lang', 'id');
   await expect(page.getByText('Bahasa Indonesia', { exact: true })).toBeVisible();
@@ -43,6 +44,7 @@ test('desktop hero fits the standard laptop fold', async ({ page }) => {
 
 test('core public routes render without browser errors', async ({ page }) => {
   const browserErrors: string[] = [];
+  await page.route('**/rest/v1/posts*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   page.on('pageerror', (error) => browserErrors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') browserErrors.push(message.text());
@@ -54,4 +56,65 @@ test('core public routes render without browser errors', async ({ page }) => {
   }
 
   expect(browserErrors).toEqual([]);
+});
+
+test('modern Markdown renders table, highlighted code, and Mermaid flowchart', async ({ page, context }) => {
+  const fence = String.fromCharCode(96).repeat(3);
+  const content = [
+    '## Ringkasan pilot',
+    '',
+    '| Produk | Sektor | Status |',
+    '| --- | --- | --- |',
+    '| Agri-Sense | Perkebunan | Pilot |',
+    '',
+    `${fence}typescript`,
+    "const product: string = 'utaraSU';",
+    fence,
+    '',
+    `${fence}mermaid`,
+    'flowchart TD',
+    '  A[Data masuk] --> B{Valid?}',
+    '  B -->|Ya| C[Proses AI]',
+    '  B -->|Tidak| D[Periksa kembali]',
+    fence,
+  ].join('\n');
+
+  await page.route('**/rest/v1/posts*', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      id: '11111111-1111-4111-8111-111111111111',
+      slug: 'markdown-modern',
+      title: 'Markdown modern',
+      excerpt: 'Artikel pengujian tabel, code block, dan diagram Mermaid.',
+      content_md: content,
+      status: 'published',
+      tags: ['markdown'],
+      cover_image_path: null,
+      cover_image_alt: null,
+      seo_title: null,
+      seo_description: null,
+      author_id: '22222222-2222-4222-8222-222222222222',
+      updated_by: '22222222-2222-4222-8222-222222222222',
+      published_at: '2026-08-04T00:00:00.000Z',
+      created_at: '2026-08-04T00:00:00.000Z',
+      updated_at: '2026-08-04T00:00:00.000Z',
+    }),
+  }));
+
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:5173' });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/blog/markdown-modern');
+  await expect(page.getByRole('heading', { name: 'Markdown modern' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tabel artikel' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Produk' })).toBeVisible();
+  await expect(page.getByText('TypeScript', { exact: true })).toBeVisible();
+  await expect(page.locator('.hljs-keyword')).toContainText('const');
+  await expect(page.locator('.mermaid-canvas.is-ready svg')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Diagram tidak dapat ditampilkan.')).toHaveCount(0);
+
+  const copyButton = page.locator('.markdown-code-frame .code-copy-button');
+  await copyButton.click();
+  await expect(copyButton.getByText('Tersalin')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });

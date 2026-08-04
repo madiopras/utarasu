@@ -36,6 +36,12 @@
   --color-code-number: oklch(84% 0.1 88);
   --color-code-title: oklch(82% 0.1 229);
   --color-code-meta: oklch(78% 0.1 305);
+  --color-mermaid-background: #f8fbfc;
+  --color-mermaid-primary: #dcebf1;
+  --color-mermaid-secondary: #f7efe5;
+  --color-mermaid-tertiary: #e0efe7;
+  --color-mermaid-ink: #153f50;
+  --color-mermaid-line: #0a4d68;
 
   --font-display: "Montserrat", "Avenir Next", sans-serif;
   --font-body: "Inter", "Segoe UI", sans-serif;
