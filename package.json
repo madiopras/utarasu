@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && npm run build:client && npm run build:ssr",
+    "build": "tsc --noEmit --pretty false && npm run build:client && npm run build:ssr",
     "build:client": "vite build",
     "build:ssr": "vite build --ssr src/entry-server.tsx --outDir .vercel-ssr",
-    "typecheck": "tsc -b --pretty false",
+    "typecheck": "tsc --noEmit --pretty false",
     "test:e2e": "playwright test",
     "test:e2e:ssr": "playwright test --config playwright.ssr.config.ts",
     "test:ssr": "npm run build && node scripts/verify-ssr.mjs",
@@ -38,7 +38,7 @@
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "6.0.5",
     "tailwindcss": "4.3.3",
-    "typescript": "7.0.2",
+    "typescript": "5.9.3",
     "vite": "8.2.0"
   }
 }
