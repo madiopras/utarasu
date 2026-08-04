@@ -1,9 +1,11 @@
 import DOMPurify from 'dompurify';
 
 export const COVER_ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,image/svg+xml';
+export const SOCIAL_ACCEPT = 'image/jpeg,image/png,image/webp';
 
 const RASTER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const RASTER_MAX_BYTES = 5_000_000;
+const SOCIAL_MAX_BYTES = 2_000_000;
 const SVG_MAX_BYTES = 1_000_000;
 const MIN_WIDTH = 1200;
 const MIN_HEIGHT = 675;
@@ -86,5 +88,15 @@ export async function prepareCoverUpload(file: File): Promise<{ file: File; exte
   if (width < MIN_WIDTH || height < MIN_HEIGHT) throw new CoverValidationError('Resolusi cover minimal 1200 × 675 px.');
   if (width > MAX_WIDTH || height > MAX_HEIGHT) throw new CoverValidationError('Resolusi cover maksimal 3200 × 1800 px.');
   const extensionByType: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' };
+  return { file, extension: extensionByType[file.type] };
+}
+
+export async function prepareSocialUpload(file: File): Promise<{ file: File; extension: string }> {
+  const socialTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  if (!socialTypes.has(file.type)) throw new CoverValidationError('Gambar sosial harus berformat JPEG, PNG, atau WebP.');
+  if (file.size > SOCIAL_MAX_BYTES) throw new CoverValidationError('Gambar sosial maksimal 2 MB.');
+  const { width, height } = await rasterDimensions(file);
+  if (width !== 1200 || height !== 630) throw new CoverValidationError('Gambar sosial wajib berukuran tepat 1200 × 630 px.');
+  const extensionByType: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   return { file, extension: extensionByType[file.type] };
 }

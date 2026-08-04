@@ -125,7 +125,8 @@ Kata **wajib**, **dilarang**, dan **sebaiknya** bersifat preskriptif.
 - Dependency baru harus memiliki alasan, maintenance aktif, dan ukuran/risiko yang wajar.
 - Semua input dianggap tidak tepercaya.
 - Markdown renderer memakai allowlist dan URL protocol validation.
-- Upload memeriksa MIME, ekstensi, ukuran, dan menolak SVG pada MVP.
+- Upload memeriksa MIME, ekstensi, ukuran, dimensi/rasio, dan melakukan sanitasi SVG cover sebelum Storage.
+- SVG tidak boleh dipakai sebagai Open Graph image; artikel memakai social image raster 1200 × 630, cover raster, atau fallback brand.
 - Security header minimum: CSP, `X-Content-Type-Options`, `Referrer-Policy`, dan frame policy yang sesuai.
 - Link preview/media eksternal tidak boleh mengeksekusi konten aktif di origin utama.
 - Error/log tidak boleh membocorkan environment, token, query sensitif, atau stack production.

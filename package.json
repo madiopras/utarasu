@@ -5,10 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && npm run build:client && npm run build:ssr",
+    "build:client": "vite build",
+    "build:ssr": "vite build --ssr src/entry-server.tsx --outDir .vercel-ssr",
     "typecheck": "tsc -b --pretty false",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "test:e2e:ssr": "playwright test --config playwright.ssr.config.ts",
+    "test:ssr": "npm run build && node scripts/verify-ssr.mjs",
+    "preview": "vite preview",
+    "preview:ssr": "node scripts/preview-ssr.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",
@@ -28,6 +33,7 @@
     "@playwright/test": "1.62.1",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.1.2",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "6.0.5",

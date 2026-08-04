@@ -1,0 +1,40 @@
+import { injectRenderedPage, renderPage } from '../src/entry-server';
+
+function pathnameFromRequest(request: Request): string {
+  const url = new URL(request.url);
+  const forwarded = url.searchParams.get('path') || '';
+  const pathname = forwarded ? `/${forwarded.replace(/^\/+/, '')}` : '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+function productionSiteUrl() {
+  return (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://utarasu.com').replace(/\/$/, '');
+}
+
+export default {
+  async fetch(request: Request) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    const pathname = pathnameFromRequest(request);
+    if (pathname === '/') return Response.redirect(new URL('/id', request.url), 307);
+    try {
+      const templateResponse = await fetch(new URL('/index.html', request.url));
+      if (!templateResponse.ok) throw new Error(`HTML template returned ${templateResponse.status}.`);
+      const page = await renderPage(pathname, productionSiteUrl());
+      const body = injectRenderedPage(await templateResponse.text(), page);
+      return new Response(request.method === 'HEAD' ? null : body, {
+        status: page.status,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=0, must-revalidate',
+          'Vercel-CDN-Cache-Control': page.status === 200 ? 's-maxage=60, stale-while-revalidate=300' : 's-maxage=10',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    } catch {
+      return new Response('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Layanan sementara tidak tersedia — utaraSU</title></head><body><main><h1>Layanan sementara tidak tersedia.</h1><p>Silakan coba kembali beberapa saat lagi.</p></main></body></html>', {
+        status: 503,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+  },
+};

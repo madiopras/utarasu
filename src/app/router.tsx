@@ -7,10 +7,12 @@ interface RouterValue {
 
 const RouterContext = createContext<RouterValue | null>(null);
 
-export function RouterProvider({ children }: { children: ReactNode }) {
-  const [pathname, setPathname] = useState(window.location.pathname);
+export function RouterProvider({ children, initialPathname }: { children: ReactNode; initialPathname?: string }) {
+  const browserPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const [pathname, setPathname] = useState(initialPathname || browserPathname);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     const sync = () => setPathname(window.location.pathname);
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
@@ -19,6 +21,7 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const value = useMemo<RouterValue>(() => ({
     pathname,
     navigate(to, options) {
+      if (typeof window === 'undefined') return;
       if (to === pathname) return;
       if (options?.replace) window.history.replaceState(null, '', to);
       else window.history.pushState(null, '', to);
@@ -80,8 +83,9 @@ export function useNavigate() {
 export function useParams(): { slug?: string; id?: string } {
   const { pathname } = useRouter();
   const parts = pathname.split('/').filter(Boolean);
-  if (parts[0] === 'blog' && parts[1]) return { slug: decodeURIComponent(parts[1]) };
-  if ((parts[0] === 'id' && parts[1] === 'solusi' || parts[0] === 'en' && parts[1] === 'solutions') && parts[2]) return { slug: decodeURIComponent(parts[2]) };
+  const decoded = (value: string) => { try { return decodeURIComponent(value); } catch { return ''; } };
+  if (parts[0] === 'blog' && parts[1]) return { slug: decoded(parts[1]) };
+  if ((parts[0] === 'id' && parts[1] === 'solusi' || parts[0] === 'en' && parts[1] === 'solutions') && parts[2]) return { slug: decoded(parts[2]) };
   if (parts[0] === 'admin' && parts[1] === 'posts' && parts[2] && parts[2] !== 'new') return { id: parts[2] };
   return {};
 }

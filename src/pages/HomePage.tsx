@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useInitialData } from '../app/initial-data';
 import { Link } from '../app/router';
 import { Hero } from '../components/Hero';
 import { ProductDossier, SectionIntro, SectorIndex } from '../components/PublicBlocks';
@@ -7,11 +8,13 @@ import { SiteShell } from '../components/SiteShell';
 import { content, marketingPath } from '../i18n/content';
 import { formatDateId } from '../lib/format';
 import { useSeo } from '../lib/seo';
-import type { Locale, Post } from '../types';
+import type { Locale, PostSummary } from '../types';
 
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = content[locale];
-  const [posts, setPosts] = useState<Post[]>([]);
+  const initialData = useInitialData();
+  const serverPosts = initialData?.pathname === marketingPath(locale, 'home') ? initialData.posts : undefined;
+  const [posts, setPosts] = useState<PostSummary[]>(serverPosts?.slice(0, 3) ?? []);
 
   useSeo({
     lang: locale,
@@ -21,8 +24,9 @@ export function HomePage({ locale }: { locale: Locale }) {
   });
 
   useEffect(() => {
+    if (serverPosts) return;
     import('../lib/supabase').then(({ listPublishedPosts }) => listPublishedPosts()).then((data) => setPosts(data.slice(0, 3))).catch(() => setPosts([]));
-  }, []);
+  }, [serverPosts]);
 
   return (
     <SiteShell locale={locale} hero>

@@ -92,8 +92,11 @@ test('modern Markdown renders table, highlighted code, and Mermaid flowchart', a
       tags: ['markdown'],
       cover_image_path: null,
       cover_image_alt: null,
+      social_image_path: 'social/markdown-modern.png',
+      social_image_alt: 'Alur pengolahan data utaraSU',
       seo_title: null,
       seo_description: null,
+      author_name: 'Tim utaraSU',
       author_id: '22222222-2222-4222-8222-222222222222',
       updated_by: '22222222-2222-4222-8222-222222222222',
       published_at: '2026-08-04T00:00:00.000Z',
@@ -106,6 +109,12 @@ test('modern Markdown renders table, highlighted code, and Mermaid flowchart', a
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/blog/markdown-modern');
   await expect(page.getByRole('heading', { name: 'Markdown modern' })).toBeVisible();
+  await expect(page).toHaveTitle('Markdown modern — utaraSU');
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /social\/markdown-modern\.png$/);
+  await expect.poll(async () => (await page.locator('script[data-utarasu-jsonld]').allTextContents()).some((value) => value.includes('BlogPosting'))).toBe(true);
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  await expect(page.getByText('Oleh Tim utaraSU')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Tabel artikel' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Produk' })).toBeVisible();
   await expect(page.getByText('TypeScript', { exact: true })).toBeVisible();
@@ -124,7 +133,7 @@ test('SVG cover validation enforces 16:9 and removes active content', async ({ p
   await expect(page.getByRole('heading', { name: 'Masuk ke CMS' })).toBeVisible();
   const result = await page.evaluate(async () => {
     const modulePath = '/src/lib/media.ts';
-    const { prepareCoverUpload } = await import(modulePath);
+    const { prepareCoverUpload, prepareSocialUpload } = await import(modulePath);
     const unsafeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><script>alert(1)</script><image href="https://example.com/tracker.png"/><rect width="1600" height="900" fill="#0a4d68" style="filter:url(https://example.com/filter)"/></svg>';
     const prepared = await prepareCoverUpload(new File([unsafeSvg], 'cover.svg', { type: 'image/svg+xml' }));
     const cleaned = await prepared.file.text();
@@ -134,6 +143,20 @@ test('SVG cover validation enforces 16:9 and removes active content', async ({ p
     } catch {
       invalidRatioRejected = true;
     }
+    const makePng = async (width: number, height: number) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Canvas export failed')), 'image/png'));
+      return new File([blob], `social-${width}x${height}.png`, { type: 'image/png' });
+    };
+    const social = await prepareSocialUpload(await makePng(1200, 630));
+    let invalidSocialSizeRejected = false;
+    try {
+      await prepareSocialUpload(await makePng(1200, 600));
+    } catch {
+      invalidSocialSizeRejected = true;
+    }
     return {
       extension: prepared.extension,
       mime: prepared.file.type,
@@ -141,6 +164,8 @@ test('SVG cover validation enforces 16:9 and removes active content', async ({ p
       externalReferenceRemoved: !cleaned.includes('example.com'),
       inlineStyleRemoved: !cleaned.includes('style='),
       invalidRatioRejected,
+      socialExtension: social.extension,
+      invalidSocialSizeRejected,
     };
   });
 
@@ -151,5 +176,7 @@ test('SVG cover validation enforces 16:9 and removes active content', async ({ p
     externalReferenceRemoved: true,
     inlineStyleRemoved: true,
     invalidRatioRejected: true,
+    socialExtension: 'png',
+    invalidSocialSizeRejected: true,
   });
 });

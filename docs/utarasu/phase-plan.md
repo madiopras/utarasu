@@ -13,7 +13,7 @@ Prinsip: setiap fase menghasilkan increment yang dapat ditinjau; tidak melanjutk
 | 1 | Foundation | Vite/React/TS/Tailwind, token, router, test harness |
 | 2 | Hero fidelity | Hero video + floating nav yang responsif dan accessible |
 | 3 | Public website | Beranda penuh, solusi, tentang, kontak |
-| 4 | Blog public | Index, article, SEO, pre-render |
+| 4 | Blog public | Index, article, SEO, hybrid SSR |
 | 5 | CMS | Auth, post CRUD, preview, publish, media |
 | 6 | Hardening | Security, accessibility, performance, E2E |
 | 7 | Release | Production deployment, smoke test, handoff |
@@ -26,10 +26,10 @@ Prinsip: setiap fase menghasilkan increment yang dapat ditinjau; tidak melanjutk
 | 1 | Selesai | Foundation, token, router, locale dictionary, lazy route, dan environment example tersedia |
 | 2 | Selesai | Hero video, poster fallback, floating navigation, language switcher, dan reduced-motion behavior tersedia |
 | 3 | Implementasi awal selesai | Seluruh halaman marketing ID/EN tersedia; kontak membuka WhatsApp/email, penyimpanan lead dan analytics menunggu keputusan production |
-| 4 | Implementasi awal selesai | Blog publik Indonesia-only, SEO dasar, empty state, dan schema database tersedia; pre-render production belum dikonfigurasi |
+| 4 | Implementasi selesai lokal | Hybrid SSR, metadata dinamis, Open Graph, JSON-LD, sitemap, robots, dan HTTP 404 tersedia; menunggu migration dan verifikasi preview Vercel |
 | 5 | Menunggu migration remote | Project Supabase dan email admin sudah ditetapkan; login, guard, daftar post, editor Markdown, preview, status post, dan upload cover tersedia |
 | 6 | Lulus lokal | Build, audit dependency, responsive viewport, route locale, CMS fallback, dan browser-error smoke test lulus; staging audit tetap dilakukan menjelang rilis |
-| 7 | Persiapan dimulai | Vercel, `www.utarasu.com` sebagai canonical, dan SPA rewrite sudah ditetapkan; deployment, DNS, dan URL sosial belum diselesaikan |
+| 7 | Persiapan dimulai | Vercel, `utarasu.com` sebagai canonical, SSR rewrite publik, dan SPA admin sudah ditetapkan; deployment, DNS, dan URL sosial belum diselesaikan |
 
 ## Fase 0 — Alignment dan kesiapan aset
 
@@ -44,7 +44,7 @@ Keputusan yang sudah diterima:
 - Alamat: Jl Istiqomah No.42, Helvetia Timur, Medan 20124.
 - Channel brand: Instagram, Facebook, YouTube, dan LinkedIn; URL akun masih menunggu konfirmasi sehingga belum dibuat sebagai link palsu.
 - Copy Inggris disusun sebagai bagian implementasi dan telah tersedia di typed dictionary.
-- Deployment menggunakan Vercel dengan `https://www.utarasu.com` sebagai domain utama dan `https://utarasu.com` diarahkan ke `www`.
+- Deployment menggunakan Vercel dengan `https://utarasu.com` sebagai domain utama dan `https://www.utarasu.com` diarahkan ke apex domain.
 - Project Supabase sudah tersedia dan frontend development telah terhubung memakai publishable key.
 - Admin awal menggunakan `admin@utarasu.com`; pembuatan user dan promosi role dilakukan setelah migration remote.
 
@@ -158,7 +158,7 @@ Menyediakan kanal editorial yang dapat ditemukan dan dibagikan.
 - Kunci blog, metadata artikel, dan CMS content ke Bahasa Indonesia tanpa alternate route Inggris.
 - Render Markdown dengan sanitasi/allowlist.
 - Implementasi metadata, canonical, Open Graph, JSON-LD, sitemap, dan robots.
-- Tambahkan pre-render route publik untuk SEO.
+- Render route publik melalui Vercel Function, cache CDN singkat, lalu hydrate dengan React.
 - Buat seed artikel placeholder yang jelas berlabel internal atau gunakan artikel resmi.
 
 ### Gate keluar

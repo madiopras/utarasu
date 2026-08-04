@@ -22,14 +22,19 @@ export interface Post {
   tags: string[];
   cover_image_path: string | null;
   cover_image_alt: string | null;
+  social_image_path: string | null;
+  social_image_alt: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  author_name: string;
   author_id: string;
   updated_by: string;
   published_at: string | null;
   created_at: string;
   updated_at: string;
 }
+
+export type PostSummary = Omit<Post, 'content_md'>;
 
 export interface MarketingCopy {
   locale: Locale;

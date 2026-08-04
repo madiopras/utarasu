@@ -17,9 +17,12 @@ create table if not exists public.posts (
   status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
   cover_image_path text,
   cover_image_alt text,
+  social_image_path text,
+  social_image_alt text,
   tags text[] not null default '{}',
   seo_title text,
   seo_description text,
+  author_name text not null default 'Tim utaraSU' check (char_length(trim(author_name)) between 2 and 80),
   author_id uuid not null references public.profiles(id) on delete restrict,
   updated_by uuid not null references public.profiles(id) on delete restrict,
   published_at timestamptz,
@@ -31,6 +34,7 @@ create table if not exists public.posts (
       and char_length(trim(excerpt)) between 20 and 320
       and char_length(trim(content_md)) > 0
       and (cover_image_path is null or nullif(trim(cover_image_alt), '') is not null)
+      and (social_image_path is null or nullif(trim(social_image_alt), '') is not null)
     )
   )
 );

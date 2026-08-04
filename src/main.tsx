@@ -3,15 +3,29 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
+import { InitialDataProvider, type PublicInitialData } from './app/initial-data';
 import { RouterProvider } from './app/router';
 import './styles/app.css';
 
-createRoot(document.getElementById('root')!).render(
+declare global {
+  interface Window {
+    __UTARASU_DATA__?: PublicInitialData;
+  }
+}
+
+const root = document.getElementById('root')!;
+const initialData = window.__UTARASU_DATA__ ?? null;
+const application = (
   <StrictMode>
-    <RouterProvider>
-      <App />
-    </RouterProvider>
-  </StrictMode>,
+    <InitialDataProvider value={initialData}>
+      <RouterProvider initialPathname={initialData?.pathname}>
+        <App />
+      </RouterProvider>
+    </InitialDataProvider>
+  </StrictMode>
 );
+
+if (root.hasChildNodes() && initialData) hydrateRoot(root, application);
+else createRoot(root).render(application);

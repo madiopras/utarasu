@@ -4,12 +4,12 @@ import { Archive, ArrowLeft, Eye, FilePlus2, LogOut, Save, Upload } from 'lucide
 import { Link, useNavigate, useParams } from '../app/router';
 import { MarkdownContent } from '../components/MarkdownContent';
 import { slugify } from '../lib/format';
-import { COVER_ACCEPT, CoverValidationError, prepareCoverUpload } from '../lib/media';
+import { COVER_ACCEPT, SOCIAL_ACCEPT, CoverValidationError, prepareCoverUpload, prepareSocialUpload } from '../lib/media';
 import { isSupabaseConfigured, publicMediaUrl, supabase } from '../lib/supabase';
 import { useSeo } from '../lib/seo';
 import type { Post } from '../types';
 
-const columns = 'id,slug,title,excerpt,content_md,status,tags,cover_image_path,cover_image_alt,seo_title,seo_description,author_id,updated_by,published_at,created_at,updated_at';
+const columns = 'id,slug,title,excerpt,content_md,status,tags,cover_image_path,cover_image_alt,social_image_path,social_image_alt,seo_title,seo_description,author_name,author_id,updated_by,published_at,created_at,updated_at';
 
 function AdminFrame({ children, session }: { children: React.ReactNode; session: Session }) {
   return (
@@ -55,7 +55,7 @@ function PostsDashboard({ session }: { session: Session }) {
 
 function emptyPost(userId: string): Post {
   const now = new Date().toISOString();
-  return { id: crypto.randomUUID(), slug: '', title: '', excerpt: '', content_md: '', status: 'draft', tags: [], cover_image_path: null, cover_image_alt: null, seo_title: null, seo_description: null, author_id: userId, updated_by: userId, published_at: null, created_at: now, updated_at: now };
+  return { id: crypto.randomUUID(), slug: '', title: '', excerpt: '', content_md: '', status: 'draft', tags: [], cover_image_path: null, cover_image_alt: null, social_image_path: null, social_image_alt: null, seo_title: null, seo_description: null, author_name: 'Tim utaraSU', author_id: userId, updated_by: userId, published_at: null, created_at: now, updated_at: now };
 }
 
 function PostEditor({ session }: { session: Session }) {
@@ -77,13 +77,13 @@ function PostEditor({ session }: { session: Session }) {
     });
   }, [id]);
 
-  const canPublish = useMemo(() => post.title.trim().length >= 3 && post.slug.length >= 3 && post.excerpt.trim().length >= 20 && post.content_md.trim().length > 0 && (!post.cover_image_path || Boolean(post.cover_image_alt?.trim())), [post]);
+  const canPublish = useMemo(() => post.title.trim().length >= 3 && post.slug.length >= 3 && post.excerpt.trim().length >= 20 && post.content_md.trim().length > 0 && post.author_name.trim().length >= 2 && (!post.cover_image_path || Boolean(post.cover_image_alt?.trim())) && (!post.social_image_path || Boolean(post.social_image_alt?.trim())), [post]);
 
   function update<K extends keyof Post>(key: K, value: Post[K]) { setPost((current) => ({ ...current, [key]: value })); setStatus('idle'); setMessage('Ada perubahan yang belum disimpan.'); }
 
   async function save(nextStatus: Post['status'] = post.status) {
     if (!supabase) return;
-    if (nextStatus === 'published' && !canPublish) { setStatus('error'); setMessage('Publikasi membutuhkan judul, slug, ringkasan minimal 20 karakter, isi, dan alt text bila cover tersedia.'); return; }
+    if (nextStatus === 'published' && !canPublish) { setStatus('error'); setMessage('Publikasi membutuhkan judul, slug, ringkasan minimal 20 karakter, isi, nama penulis, serta alt text untuk setiap gambar.'); return; }
     setStatus('loading');
     const payload = { ...post, slug: post.slug || slugify(post.title), tags: tags.split(',').map((tag) => tag.trim().toLowerCase()).filter(Boolean), status: nextStatus, updated_by: session.user.id, published_at: nextStatus === 'published' ? (post.published_at || new Date().toISOString()) : post.published_at };
     const { data, error } = await supabase.from('posts').upsert(payload).select(columns).single();
@@ -109,13 +109,30 @@ function PostEditor({ session }: { session: Session }) {
     update('cover_image_path', path); setStatus('idle'); setMessage('Cover siap. Simpan draft untuk menyimpan perubahan.');
   }
 
-  return <AdminFrame session={session}><main className="admin-main editor-page"><header className="editor-toolbar"><Link className="back-link" to="/admin/posts"><ArrowLeft aria-hidden="true" />Artikel</Link><div className="editor-toolbar__actions"><span className={`save-state${status === 'error' ? ' is-error' : ''}`} role={status === 'error' ? 'alert' : 'status'}>{message}</span><button className="button button--outline" type="button" disabled={status === 'loading'} onClick={() => save('draft')}><Save aria-hidden="true" />Simpan draft</button><button className="button button--accent" type="button" disabled={status === 'loading' || !canPublish} onClick={() => save('published')}>Terbitkan</button></div></header><div className="editor-grid"><section className="editor-fields"><label><span>Judul</span><input value={post.title} onChange={(event) => { const title = event.target.value; setPost((current) => ({ ...current, title, slug: isNew && !current.slug ? slugify(title) : current.slug })); setStatus('idle'); setMessage('Ada perubahan yang belum disimpan.'); }} required /></label><label><span>Slug</span><input value={post.slug} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" onChange={(event) => update('slug', slugify(event.target.value))} required /></label><label><span>Ringkasan</span><textarea rows={3} value={post.excerpt} onChange={(event) => update('excerpt', event.target.value)} required /></label><div className="editor-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'write'} onClick={() => setTab('write')}>Tulis</button><button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}><Eye aria-hidden="true" />Preview</button></div>{tab === 'write' ? <label><span>Isi Markdown</span><textarea className="content-editor" rows={20} value={post.content_md} onChange={(event) => update('content_md', event.target.value)} required /></label> : <article className="editor-preview"><MarkdownContent>{post.content_md || '*Preview akan tampil di sini.*'}</MarkdownContent></article>}<label><span>Tags — pisahkan dengan koma</span><input value={tags} onChange={(event) => setTags(event.target.value)} /></label></section><aside className="editor-meta"><h2>Publikasi</h2><label className="upload-field"><span>Cover artikel</span><input type="file" accept={COVER_ACCEPT} onChange={(event) => uploadCover(event.target.files?.[0])} /><span className="button button--outline"><Upload aria-hidden="true" />Pilih gambar</span><small className="field-help">Raster: 1600 × 900 px disarankan, 1200 × 675 hingga 3200 × 1800 px, maksimal 5 MB. SVG: viewBox 16:9 (disarankan 0 0 1600 900), maksimal 1 MB.</small></label>{post.cover_image_path && <img className="cover-preview" src={publicMediaUrl(post.cover_image_path) || ''} alt="Preview cover" />}<label><span>Alt text cover</span><input value={post.cover_image_alt || ''} onChange={(event) => update('cover_image_alt', event.target.value)} /></label><label><span>SEO title</span><input value={post.seo_title || ''} onChange={(event) => update('seo_title', event.target.value || null)} /></label><label><span>SEO description</span><textarea rows={4} value={post.seo_description || ''} onChange={(event) => update('seo_description', event.target.value || null)} /></label><button className="button button--quiet" type="button" disabled={status === 'loading' || post.status === 'archived'} onClick={() => save('archived')}><Archive aria-hidden="true" />Arsipkan</button></aside></div></main></AdminFrame>;
+  async function uploadSocialImage(file: File | undefined) {
+    if (!file || !supabase) return;
+    setStatus('loading');
+    let prepared: Awaited<ReturnType<typeof prepareSocialUpload>>;
+    try {
+      prepared = await prepareSocialUpload(file);
+    } catch (error) {
+      setStatus('error');
+      setMessage(error instanceof CoverValidationError ? error.message : 'Gambar sosial tidak dapat diproses.');
+      return;
+    }
+    const path = `${post.id}/social-${crypto.randomUUID()}.${prepared.extension}`;
+    const { error } = await supabase.storage.from('blog-media').upload(path, prepared.file, { upsert: false, contentType: prepared.file.type });
+    if (error) { setStatus('error'); setMessage('Gambar sosial gagal diunggah. Periksa bucket dan coba lagi.'); return; }
+    update('social_image_path', path); setStatus('idle'); setMessage('Gambar sosial siap. Simpan draft untuk menyimpan perubahan.');
+  }
+
+  return <AdminFrame session={session}><main className="admin-main editor-page"><header className="editor-toolbar"><Link className="back-link" to="/admin/posts"><ArrowLeft aria-hidden="true" />Artikel</Link><div className="editor-toolbar__actions"><span className={`save-state${status === 'error' ? ' is-error' : ''}`} role={status === 'error' ? 'alert' : 'status'}>{message}</span><button className="button button--outline" type="button" disabled={status === 'loading'} onClick={() => save('draft')}><Save aria-hidden="true" />Simpan draft</button><button className="button button--accent" type="button" disabled={status === 'loading' || !canPublish} onClick={() => save('published')}>Terbitkan</button></div></header><div className="editor-grid"><section className="editor-fields"><label><span>Judul</span><input value={post.title} onChange={(event) => { const title = event.target.value; setPost((current) => ({ ...current, title, slug: isNew && !current.slug ? slugify(title) : current.slug })); setStatus('idle'); setMessage('Ada perubahan yang belum disimpan.'); }} required /></label><label><span>Slug</span><input value={post.slug} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" onChange={(event) => update('slug', slugify(event.target.value))} required /></label><label><span>Ringkasan</span><textarea rows={3} value={post.excerpt} onChange={(event) => update('excerpt', event.target.value)} required /></label><div className="editor-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'write'} onClick={() => setTab('write')}>Tulis</button><button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}><Eye aria-hidden="true" />Preview</button></div>{tab === 'write' ? <label><span>Isi Markdown</span><textarea className="content-editor" rows={20} value={post.content_md} onChange={(event) => update('content_md', event.target.value)} required /></label> : <article className="editor-preview"><MarkdownContent>{post.content_md || '*Preview akan tampil di sini.*'}</MarkdownContent></article>}<label><span>Tags — pisahkan dengan koma</span><input value={tags} onChange={(event) => setTags(event.target.value)} /></label></section><aside className="editor-meta"><h2>Publikasi & SEO</h2><label><span>Nama penulis</span><input value={post.author_name} minLength={2} maxLength={80} onChange={(event) => update('author_name', event.target.value)} required /></label><label className="upload-field"><span>Cover artikel</span><input type="file" accept={COVER_ACCEPT} onChange={(event) => uploadCover(event.target.files?.[0])} /><span className="button button--outline"><Upload aria-hidden="true" />Pilih gambar</span><small className="field-help">Raster: 1600 × 900 px disarankan, 1200 × 675 hingga 3200 × 1800 px, maksimal 5 MB. SVG: viewBox 16:9 (disarankan 0 0 1600 900), maksimal 1 MB.</small></label>{post.cover_image_path && <img className="cover-preview" src={publicMediaUrl(post.cover_image_path) || ''} alt="Preview cover" />}<label><span>Alt text cover</span><input value={post.cover_image_alt || ''} onChange={(event) => update('cover_image_alt', event.target.value)} /></label><label className="upload-field"><span>Gambar media sosial</span><input type="file" accept={SOCIAL_ACCEPT} onChange={(event) => uploadSocialImage(event.target.files?.[0])} /><span className="button button--outline"><Upload aria-hidden="true" />Pilih gambar sosial</span><small className="field-help">JPEG, PNG, atau WebP; tepat 1200 × 630 px; maksimal 2 MB. Digunakan oleh WhatsApp, LinkedIn, Facebook, dan X.</small></label>{post.social_image_path && <img className="cover-preview" src={publicMediaUrl(post.social_image_path) || ''} alt="Preview gambar sosial" />}<label><span>Alt text gambar sosial</span><input value={post.social_image_alt || ''} onChange={(event) => update('social_image_alt', event.target.value)} /></label><label><span>SEO title</span><input value={post.seo_title || ''} maxLength={70} onChange={(event) => update('seo_title', event.target.value || null)} /><small className="field-help">{post.seo_title?.length || 0}/70 karakter · disarankan 50–60.</small></label><label><span>SEO description</span><textarea rows={4} value={post.seo_description || ''} maxLength={180} onChange={(event) => update('seo_description', event.target.value || null)} /><small className="field-help">{post.seo_description?.length || 0}/180 karakter · disarankan 140–160.</small></label><button className="button button--quiet" type="button" disabled={status === 'loading' || post.status === 'archived'} onClick={() => save('archived')}><Archive aria-hidden="true" />Arsipkan</button></aside></div></main></AdminFrame>;
 }
 
 export function AdminPage({ mode }: { mode: 'list' | 'edit' }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
-  useSeo({ title: 'CMS — utaraSU', description: 'CMS internal utaraSU.', canonical: '/admin' });
+  useSeo({ title: 'CMS — utaraSU', description: 'CMS internal utaraSU.', canonical: '/admin', index: false });
   useEffect(() => {
     if (!supabase) { setReady(true); return; }
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });

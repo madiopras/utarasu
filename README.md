@@ -76,19 +76,39 @@ Semua cover wajib menggunakan rasio `16:9`.
 
 SVG disanitasi sebelum upload. Script, event handler, embedded external image/media, `foreignObject`, inline style, dan referensi URL eksternal dihapus. Setelah deployment kode terbaru, jalankan migration `supabase/migrations/202608040001_allow_svg_blog_covers.sql` pada project Supabase yang sudah ada.
 
+## Gambar media sosial artikel
+
+Cover SVG tetap dapat dipakai di halaman artikel, tetapi preview sosial memakai gambar raster terpisah agar kompatibel dengan WhatsApp, LinkedIn, Facebook, dan X.
+
+| Format | Resolusi | Batas file |
+| --- | --- | --- |
+| JPEG, PNG, WebP | Tepat 1200 × 630 px | 2 MB |
+
+Jika gambar sosial tidak tersedia, metadata memakai cover raster. Cover SVG tidak dipakai sebagai Open Graph image dan akan fallback ke logo utaraSU.
+
 ## Deployment Vercel
 
-Project sudah dilengkapi `vercel.json` untuk build Vite dan fallback seluruh deep link SPA ke `index.html`.
+Project menggunakan hybrid SSR: route publik dirender oleh Vercel Function dan di-cache singkat pada CDN, lalu React melakukan hydration. CMS `/admin/*` tetap menjadi SPA serta menerima `X-Robots-Tag: noindex`.
 
 Tambahkan environment variables berikut pada Vercel Project Settings untuk Production, Preview, dan Development:
 
 ```text
 VITE_SUPABASE_URL
 VITE_SUPABASE_PUBLISHABLE_KEY
-VITE_SITE_URL=https://www.utarasu.com
+VITE_SITE_URL=https://utarasu.com
+SITE_URL=https://utarasu.com
 ```
 
-Gunakan `www.utarasu.com` sebagai primary domain dan redirect `utarasu.com` ke `www.utarasu.com` melalui pengaturan Domains di Vercel. SSL production diterbitkan dan diperbarui oleh Vercel setelah DNS tervalidasi.
+Gunakan `utarasu.com` sebagai primary domain dan redirect `www.utarasu.com` ke apex domain melalui pengaturan Domains di Vercel. SSL production diterbitkan dan diperbarui oleh Vercel setelah DNS tervalidasi.
+
+Untuk project Supabase yang sudah ada, jalankan migration ini sebelum deploy kode SSR agar query artikel menggunakan schema terbaru:
+
+```text
+supabase/migrations/202608040001_allow_svg_blog_covers.sql
+supabase/migrations/202608040002_article_seo_fields.sql
+```
+
+`/sitemap.xml` mengambil daftar artikel published langsung dari Supabase. `/robots.txt`, canonical, `hreflang`, Open Graph, Twitter Card, `BlogPosting`, `Organization`, `WebSite`, status 404 nyata, dan metadata artikel tersedia pada HTML awal.
 
 ## Route
 
@@ -102,4 +122,5 @@ Gunakan `www.utarasu.com` sebagai primary domain dan redirect `utarasu.com` ke `
 ```bash
 npm run typecheck
 npm run build
+npm run test:ssr
 ```

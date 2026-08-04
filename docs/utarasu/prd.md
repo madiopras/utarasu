@@ -228,7 +228,7 @@ Kontak resmi: WhatsApp `081396433364`, email `support@utarasu.com`, dan alamat `
 
 ## 12. Keputusan dan pekerjaan sebelum produksi
 
-- Domain final: `www.utarasu.com` sebagai canonical dengan redirect dari `utarasu.com`; deployment menggunakan Vercel.
+- Domain final: `utarasu.com` sebagai canonical dengan redirect dari `www.utarasu.com`; deployment menggunakan Vercel.
 - URL akun resmi Instagram, Facebook, YouTube, dan LinkedIn.
 - Project Supabase dan admin awal `admin@utarasu.com` sudah ditetapkan; migration remote serta pembuatan user masih perlu dijalankan.
 - Keputusan apakah lead hanya diteruskan ke WhatsApp/email atau juga disimpan di database.

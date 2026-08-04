@@ -2,8 +2,8 @@
 
 # Architecture — Website utaraSU
 
-Status: Draft baseline v1  
-Tanggal: 3 Agustus 2026
+Status: Implemented hybrid rendering v2
+Tanggal: 4 Agustus 2026
 
 ## 1. Keputusan arsitektur
 
@@ -25,8 +25,10 @@ Versi final harus dipin saat fase setup, setelah compatibility check. Tidak ada 
 
 ```mermaid
 flowchart LR
-    V[Pengunjung] --> WEB[React/Vite Web]
+    V[Pengunjung] --> SSR[Vercel SSR + CDN cache]
     A[Admin konten] --> WEB
+    SSR --> WEB[React/Vite hydration]
+    SSR --> API
     WEB --> API[Supabase API]
     API --> DB[(PostgreSQL)]
     API --> AUTH[Supabase Auth]
@@ -100,7 +102,7 @@ Prinsip ownership:
 
 ## 4. Routing dan rendering
 
-Vite menghasilkan SPA dengan route publik dan admin. Hosting harus menyediakan rewrite seluruh route aplikasi ke `index.html`.
+Vite menghasilkan client bundle dan server bundle. Vercel Function merender route publik menjadi HTML lengkap, menyuntikkan data awal dan metadata, lalu browser melakukan hydration. Respons sukses di-cache singkat pada CDN dengan stale-while-revalidate. Route `/admin/*` tetap SPA dan di-rewrite ke `index.html` dengan `X-Robots-Tag: noindex`.
 
 ### Strategi locale
 
@@ -113,12 +115,7 @@ Vite menghasilkan SPA dengan route publik dan admin. Hosting harus menyediakan r
 - Link Blog pada navigation Inggris menuju `/blog`; tidak dibuat `/en/blog` palsu.
 - CMS admin menggunakan Bahasa Indonesia pada MVP dan tidak terikat locale publik.
 
-Untuk SEO blog dan landing page, ada dua pilihan implementasi:
-
-1. Baseline MVP: pre-render route publik saat build menggunakan data terbit.
-2. Jika pre-render tidak memadai: pindahkan lapisan route publik ke framework SSR tanpa mengubah token, komponen, schema, atau kontrak CMS.
-
-Baseline yang direkomendasikan adalah pre-render karena menjaga permintaan awal tetap sesuai Vite dan lebih sederhana daripada migrasi framework sejak hari pertama. Preview draft tetap client-rendered dan dilindungi Auth.
+Renderer server memakai publishable key dan policy RLS yang sama dengan public client; service-role key tidak dibutuhkan untuk membaca artikel. Artikel baru tersedia setelah cache CDN singkat berakhir tanpa rebuild Vercel. Respons artikel yang tidak ditemukan mengirim HTTP 404 nyata, sedangkan kegagalan backend mengirim 503 dan `noindex`.
 
 Route dipisahkan menjadi dua boundary:
 
@@ -148,6 +145,7 @@ Halaman admin dan editor dimuat dengan route-level lazy loading agar bundle publ
 
 - Aset statis menggunakan hashed filename dan cache jangka panjang.
 - Query daftar artikel boleh memakai cache singkat dan revalidation setelah publish.
+- HTML SSR publik memakai `s-maxage=60` dan `stale-while-revalidate=300`; sitemap memakai cache lima menit.
 - Preview draft tidak di-cache secara publik.
 
 ## 6. Autentikasi dan otorisasi
@@ -167,7 +165,8 @@ Detail policy ada di `scheme.md`.
 
 - Cover blog disimpan di bucket `blog-media`.
 - Path file menggunakan UUID; nama asli hanya metadata.
-- Tipe yang diterima: JPEG, PNG, WebP, dan AVIF jika pipeline mendukung.
+- Cover menerima JPEG, PNG, WebP, AVIF, dan SVG yang disanitasi. SVG wajib viewBox 16:9 dan maksimal 1 MB.
+- Gambar sosial terpisah menerima JPEG, PNG, atau WebP tepat 1200 × 630 px dan maksimal 2 MB.
 - Ukuran maksimum ditetapkan saat implementasi dan diperiksa di client serta Storage policy/function.
 - Alt text wajib untuk gambar informatif sebelum publish.
 - Video hero memakai aset resmi lokal `docs/utarasu/video_robot_utarasu.mp4`, disalin ke `public/video_robot_utarasu.mp4` untuk build.
@@ -224,14 +223,16 @@ Honeypot, time-based bot check, rate limit, dan penyedia CAPTCHA opsional dipert
 | `VITE_SUPABASE_URL` | Browser | URL project, bukan rahasia |
 | `VITE_SUPABASE_ANON_KEY` | Browser | Aman hanya bersama RLS yang benar |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Tidak pernah memakai prefix `VITE_` |
-| `PUBLIC_SITE_URL` | Build/server | Canonical origin |
+| `VITE_SITE_URL` | Browser/build | Canonical origin untuk navigasi client |
+| `SITE_URL` | Server | Canonical origin SSR dan sitemap |
 | `LEAD_DESTINATION_*` | Server only | Konfigurasi kanal lead |
 
 File `.env` tidak dikomit. Sediakan `.env.example` tanpa nilai rahasia.
 
 ## 12. Deployment
 
-- Frontend: platform static hosting dengan CDN, TLS, SPA rewrites, dan preview deployment.
+- Frontend publik: Vercel Function SSR + CDN cache; aset Vite tetap statis dan hashed.
+- CMS: SPA Vite pada `/admin/*` dengan response header `noindex`.
 - Backend: Supabase project dengan migration yang tersimpan di repo.
 - Pipeline minimum: install bersih → typecheck → lint → unit test → build → smoke test.
 - Production migration dijalankan sebagai langkah terpisah dengan backup dan review.
@@ -248,7 +249,7 @@ File `.env` tidak dikomit. Sediakan `.env.example` tanpa nilai rahasia.
 
 ## 14. Batas dan jalur evolusi
 
-- Jika trafik dan SEO menuntut server rendering dinamis, route publik dapat dipindah ke SSR tanpa mengubah database.
+- Jika trafik meningkat, cache dapat dipurge melalui webhook publish atau dinaikkan menjadi ISR/tag-based revalidation tanpa mengubah schema CMS.
 - Jika editorial workflow menjadi kompleks, CMS dapat berevolusi ke approval/revision table atau headless CMS khusus.
 - Jika produk membutuhkan login pelanggan, authentication boundary pelanggan harus dipisah dari CMS admin.
 - Jika solusi menjadi produk mandiri, masing-masing mendapat app/subdomain dan website company tetap berfungsi sebagai discovery layer.

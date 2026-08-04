@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useInitialData } from '../app/initial-data';
 import { Link } from '../app/router';
 import { BlogShell } from '../components/SiteShell';
 import { formatDateId } from '../lib/format';
 import { listPublishedPosts } from '../lib/supabase';
 import { useSeo } from '../lib/seo';
-import type { Post } from '../types';
+import type { PostSummary } from '../types';
 
 export function BlogPage() {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const initialData = useInitialData();
+  const serverPosts = initialData?.pathname === '/blog' ? initialData.posts : undefined;
+  const [posts, setPosts] = useState<PostSummary[]>(serverPosts ?? []);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>(serverPosts ? (initialData?.loadError ? 'error' : 'ready') : 'loading');
   useSeo({ title: 'Blog — utaraSU', description: 'Catatan utaraSU tentang proses pilot, SaaS, dan penggunaan AI yang bertanggung jawab.', canonical: '/blog' });
-  useEffect(() => { listPublishedPosts().then((data) => { setPosts(data); setState('ready'); }).catch(() => setState('error')); }, []);
+  useEffect(() => {
+    if (serverPosts) return;
+    listPublishedPosts().then((data) => { setPosts(data); setState('ready'); }).catch(() => setState('error'));
+  }, [serverPosts]);
   return (
     <BlogShell><main className="inner-page blog-page">
       <header className="inner-hero"><span className="language-note">Bahasa Indonesia</span><h1>Catatan dari proses membangun.</h1><p>Eksperimen, pembelajaran pilot, dan penggunaan AI yang bertanggung jawab—ditulis dari Medan.</p></header>

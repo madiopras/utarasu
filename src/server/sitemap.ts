@@ -1,0 +1,24 @@
+import { publicMarketingPaths } from '../app/public-routes';
+import type { PostSummary } from '../types';
+import { listPublishedPostsServer, serverMediaUrl } from './supabase-rest';
+
+function xml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+export async function buildSitemap(siteUrlInput: string): Promise<string> {
+  const siteUrl = siteUrlInput.replace(/\/$/, '');
+  let posts: PostSummary[];
+  try { posts = await listPublishedPostsServer(); } catch { posts = []; }
+  const marketing = publicMarketingPaths().map(({ path, alternate }) => {
+    const locale = path.startsWith('/en') ? 'en' : 'id';
+    const otherLocale = locale === 'id' ? 'en' : 'id';
+    return `<url><loc>${xml(`${siteUrl}${path}`)}</loc><xhtml:link rel="alternate" hreflang="${locale}" href="${xml(`${siteUrl}${path}`)}"/><xhtml:link rel="alternate" hreflang="${otherLocale}" href="${xml(`${siteUrl}${alternate}`)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${xml(`${siteUrl}${locale === 'id' ? path : alternate}`)}"/></url>`;
+  }).join('');
+  const blogIndex = `<url><loc>${siteUrl}/blog</loc></url>`;
+  const articles = posts.map((post) => {
+    const image = serverMediaUrl(post.social_image_path || post.cover_image_path);
+    return `<url><loc>${xml(`${siteUrl}/blog/${post.slug}`)}</loc><lastmod>${xml(post.updated_at)}</lastmod>${image ? `<image:image><image:loc>${xml(image)}</image:loc></image:image>` : ''}</url>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${marketing}${blogIndex}${articles}</urlset>`;
+}

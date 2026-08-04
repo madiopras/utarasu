@@ -112,9 +112,12 @@ Seluruh record pada tabel ini adalah artikel Bahasa Indonesia. Bilingual marketi
 | `status` | `text` | no | default `draft`, check enum |
 | `cover_image_path` | `text` | yes | path Storage, bukan arbitrary URL untuk upload admin |
 | `cover_image_alt` | `text` | yes | wajib saat cover tersedia dan post publish |
+| `social_image_path` | `text` | yes | raster 1200 × 630 untuk Open Graph/social preview |
+| `social_image_alt` | `text` | yes | wajib saat social image tersedia |
 | `tags` | `text[]` | no | default empty array, normalized lowercase |
 | `seo_title` | `text` | yes | maksimum sekitar 60 karakter; fallback title |
 | `seo_description` | `text` | yes | 50–160 karakter saat publish; fallback excerpt |
+| `author_name` | `text` | no | 2–80 karakter; tampil pada byline dan JSON-LD |
 | `author_id` | `uuid` | no | FK `profiles.id`, restrict delete |
 | `updated_by` | `uuid` | no | FK `profiles.id`, restrict delete |
 | `published_at` | `timestamptz` | yes | wajib jika published |
@@ -127,6 +130,7 @@ Constraints penting:
 check (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$')
 check (status <> 'published' or published_at is not null)
 check (cover_image_path is null or nullif(trim(cover_image_alt), '') is not null)
+check (social_image_path is null or nullif(trim(social_image_alt), '') is not null)
 unique (slug)
 ```
 
@@ -192,7 +196,8 @@ Policy:
 - Public dapat membaca media yang direferensikan post published.
 - Editor/admin dapat upload pada folder post yang dikelola.
 - Upload wajib allowlist MIME dan size limit.
-- SVG upload ditolak pada MVP untuk menghindari script/active content.
+- SVG cover diterima maksimal 1 MB setelah sanitasi script, event handler, media eksternal, `foreignObject`, inline style, dan URL eksternal; viewBox wajib 16:9.
+- Gambar sosial wajib raster JPEG/PNG/WebP tepat 1200 × 630 px dan maksimal 2 MB.
 - File archive tidak otomatis dihapus agar rollback aman; cleanup menjadi maintenance task.
 
 ## 9. Row Level Security matrix
