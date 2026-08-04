@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  ssr: {
+    noExternal: true,
+  },
   build: {
     target: 'es2022',
     sourcemap: true,

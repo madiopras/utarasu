@@ -1,4 +1,30 @@
-import { injectRenderedPage, renderPage } from '../src/entry-server.js';
+interface RenderedPage {
+  html: string;
+  head: string;
+  lang: 'id' | 'en';
+  status: number;
+  initialData: unknown;
+}
+
+interface RendererModule {
+  injectRenderedPage(template: string, page: RenderedPage): string;
+  renderPage(pathname: string, siteUrl: string): Promise<RenderedPage>;
+}
+
+const rendererModulePath = '../.vercel-ssr/entry-server.js';
+const templatePath = fileURLToPath(new URL('../dist/index.html', import.meta.url));
+let rendererModulePromise: Promise<RendererModule> | undefined;
+let templatePromise: Promise<string> | undefined;
+
+function loadRenderer(): Promise<RendererModule> {
+  rendererModulePromise ??= import(rendererModulePath) as Promise<RendererModule>;
+  return rendererModulePromise;
+}
+
+function loadTemplate(): Promise<string> {
+  templatePromise ??= readFile(templatePath, 'utf8');
+  return templatePromise;
+}
 
 function pathnameFromRequest(request: Request): string {
   const url = new URL(request.url);
@@ -17,10 +43,10 @@ export default {
     const pathname = pathnameFromRequest(request);
     if (pathname === '/') return Response.redirect(new URL('/id', request.url), 307);
     try {
-      const templateResponse = await fetch(new URL('/index.html', request.url));
-      if (!templateResponse.ok) throw new Error(`HTML template returned ${templateResponse.status}.`);
+      const { injectRenderedPage, renderPage } = await loadRenderer();
+      const template = await loadTemplate();
       const page = await renderPage(pathname, productionSiteUrl());
-      const body = injectRenderedPage(await templateResponse.text(), page);
+      const body = injectRenderedPage(template, page);
       return new Response(request.method === 'HEAD' ? null : body, {
         status: page.status,
         headers: {
@@ -30,7 +56,8 @@ export default {
           'X-Content-Type-Options': 'nosniff',
         },
       });
-    } catch {
+    } catch (error) {
+      console.error('SSR render failed.', error);
       return new Response('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Layanan sementara tidak tersedia — utaraSU</title></head><body><main><h1>Layanan sementara tidak tersedia.</h1><p>Silakan coba kembali beberapa saat lagi.</p></main></body></html>', {
         status: 503,
         headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -38,3 +65,5 @@ export default {
     }
   },
 };
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
