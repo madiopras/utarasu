@@ -22,6 +22,18 @@ Website publik tetap dapat dijalankan tanpa Supabase. Blog akan menampilkan empt
 
 Publishable key aman digunakan oleh browser dengan RLS aktif. Jangan menaruh secret key, service-role key, database password, atau JWT secret pada variable berawalan `VITE_`.
 
+## Menulis code block di artikel
+
+Gunakan fenced code block dan tuliskan nama bahasanya agar preview CMS serta artikel publik memakai syntax highlighting yang sama:
+
+````markdown
+```typescript
+const product: string = 'utaraSU';
+```
+````
+
+Bahasa umum seperti JavaScript, TypeScript, JSX/TSX, Python, SQL, JSON, Bash, CSS, HTML/XML, Java, Go, Rust, PHP, Ruby, Swift, Kotlin, C, dan C++ didukung. Code block tanpa nama bahasa tetap tampil sebagai plain text. Deteksi otomatis sengaja dimatikan agar hasil highlight konsisten. Setiap code block memiliki label bahasa, horizontal scroll pada layar kecil, dan tombol salin.
+
 ## Deployment Vercel
 
 Project sudah dilengkapi `vercel.json` untuk build Vite dan fallback seluruh deep link SPA ke `index.html`.

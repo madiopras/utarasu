@@ -27,9 +27,19 @@
   --color-video-ink: oklch(18% 0.055 230);
   --color-video-text: oklch(97% 0.008 230);
   --color-shadow: oklch(18% 0.03 230 / 0.18);
+  --color-code-surface: oklch(20% 0.035 230);
+  --color-code-toolbar: oklch(24% 0.04 230);
+  --color-code-text: oklch(92% 0.012 230);
+  --color-code-muted: oklch(70% 0.025 230);
+  --color-code-keyword: oklch(78% 0.13 25);
+  --color-code-string: oklch(79% 0.12 151);
+  --color-code-number: oklch(84% 0.1 88);
+  --color-code-title: oklch(82% 0.1 229);
+  --color-code-meta: oklch(78% 0.1 305);
 
   --font-display: "Montserrat", "Avenir Next", sans-serif;
   --font-body: "Inter", "Segoe UI", sans-serif;
+  --font-code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   --space-3xs: 0.125rem;
   --space-2xs: 0.25rem;

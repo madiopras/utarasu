@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { Link, useParams } from '../app/router';
+import { MarkdownContent } from '../components/MarkdownContent';
 import { BlogShell } from '../components/SiteShell';
 import { formatDateId } from '../lib/format';
 import { getPublishedPost, publicMediaUrl } from '../lib/supabase';
@@ -24,7 +23,7 @@ export function BlogArticlePage() {
       {post && <>
         <header className="article-header"><Link className="back-link" to="/blog"><ArrowLeft aria-hidden="true" />Kembali ke blog</Link><span>{formatDateId(post.published_at)}</span><h1>{post.title}</h1><p>{post.excerpt}</p>{post.tags.length > 0 && <div className="tag-list">{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}</header>
         {cover && <figure className="article-cover"><img src={cover} alt={post.cover_image_alt || ''} /></figure>}
-        <article className="article-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content_md}</ReactMarkdown></article>
+        <article className="article-body"><MarkdownContent>{post.content_md}</MarkdownContent></article>
       </>}
     </main></BlogShell>
   );
