@@ -5,9 +5,9 @@ import { content, marketingPath } from '../i18n/content.js';
 import type { Locale } from '../types.js';
 
 const contact = {
-  phoneDisplay: '0813 9643 3364',
-  phoneHref: 'https://wa.me/6281396433364',
-  email: 'support@utarasu.com',
+  phoneDisplay: '0815 8562 9103',
+  phoneHref: 'https://wa.me/6281585629103',
+  email: 'supports@utarasu.com',
 };
 
 function localeEquivalent(pathname: string, nextLocale: Locale): string {
