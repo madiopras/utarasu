@@ -43,6 +43,13 @@ export async function getPublishedPost(slug: string): Promise<Post | null> {
 }
 
 export function publicMediaUrl(path: string | null): string | null {
-  if (!path || !supabase) return null;
-  return supabase.storage.from('blog-media').getPublicUrl(path).data.publicUrl;
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  if (supabase) return supabase.storage.from('blog-media').getPublicUrl(path).data.publicUrl;
+  const fallbackUrl = typeof process !== 'undefined'
+    ? (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '')
+    : '';
+  if (!fallbackUrl) return null;
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+  return `${fallbackUrl}/storage/v1/object/public/blog-media/${encodedPath}`;
 }

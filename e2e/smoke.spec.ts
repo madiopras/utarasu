@@ -33,6 +33,57 @@ test('blog stays Indonesian and configured CMS requires authentication', async (
   await expect(page.getByRole('heading', { name: 'Masuk ke CMS' })).toBeVisible();
 });
 
+test('blog paginates 10 posts per page and renders a cover on every post', async ({ page }) => {
+  const samplePosts = Array.from({ length: 13 }, (_, index) => {
+    const num = index + 1;
+    return {
+      id: `00000000-0000-4000-8000-${String(num).padStart(12, '0')}`,
+      slug: `berita-${num}`,
+      title: `Berita Pilot ${num}`,
+      excerpt: `Ringkasan berita pilot nomor ${num} untuk pengujian pagination.`,
+      status: 'published',
+      tags: ['pilot'],
+      cover_image_path: num % 3 === 0 ? null : `covers/berita-${num}.webp`,
+      cover_image_alt: num % 3 === 0 ? null : `Cover Berita Pilot ${num}`,
+      social_image_path: null,
+      social_image_alt: null,
+      seo_title: null,
+      seo_description: null,
+      author_name: 'Tim utaraSU',
+      author_id: '22222222-2222-4222-8222-222222222222',
+      updated_by: '22222222-2222-4222-8222-222222222222',
+      published_at: `2026-08-${String(20 - index).padStart(2, '0')}T00:00:00.000Z`,
+      created_at: `2026-08-${String(20 - index).padStart(2, '0')}T00:00:00.000Z`,
+      updated_at: `2026-08-${String(20 - index).padStart(2, '0')}T00:00:00.000Z`,
+    };
+  });
+
+  await page.route('**/rest/v1/posts*', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(samplePosts),
+  }));
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/blog');
+
+  const cards = page.locator('.blog-index__item');
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator('.blog-index__cover')).toHaveCount(10);
+  await expect(page.getByText('Menampilkan 1–10 dari 13 berita · Halaman 1 dari 2')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Berita Pilot 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Berita Pilot 10', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Berita Pilot 11', exact: true })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Halaman berikutnya' }).click();
+  await expect(page).toHaveURL(/\/blog\?page=2$/);
+  await expect(cards).toHaveCount(3);
+  await expect(page.locator('.blog-index__cover')).toHaveCount(3);
+  await expect(page.getByText('Menampilkan 11–13 dari 13 berita · Halaman 2 dari 2')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Berita Pilot 11', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Berita Pilot 13', exact: true })).toBeVisible();
+});
+
 test('desktop hero fits the standard laptop fold', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/id');

@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
-import type { Post } from '../types.js';
+import { content, marketingPath } from '../i18n/content.js';
+import type { Locale, Post, ProductCopy } from '../types.js';
 
 export interface SeoOptions {
   title: string;
   description: string;
   lang?: 'id' | 'en';
   canonical?: string;
+  prev?: string | null;
+  next?: string | null;
   index?: boolean;
   type?: 'website' | 'article';
   image?: string | null;
@@ -27,14 +30,14 @@ function absoluteUrl(value: string): string {
   return `${currentSiteUrl()}${value.startsWith('/') ? value : `/${value}`}`;
 }
 
-function setMeta(attribute: 'name' | 'property', key: string, content: string) {
+function setMeta(attribute: 'name' | 'property', key: string, contentValue: string) {
   let node = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
   if (!node) {
     node = document.createElement('meta');
     node.setAttribute(attribute, key);
     document.head.append(node);
   }
-  node.content = content;
+  node.content = contentValue;
   node.dataset.utarasuSeo = 'true';
 }
 
@@ -47,6 +50,19 @@ function setCanonical(path: string) {
   }
   node.href = absoluteUrl(path);
   node.dataset.utarasuSeo = 'true';
+}
+
+function setRelationLink(rel: 'prev' | 'next', path: string | null | undefined) {
+  const existing = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+  if (!path) {
+    existing?.remove();
+    return;
+  }
+  const node = existing ?? document.createElement('link');
+  node.rel = rel;
+  node.href = absoluteUrl(path);
+  node.dataset.utarasuSeo = 'true';
+  if (!existing) document.head.append(node);
 }
 
 function localePath(path: string, locale: 'id' | 'en') {
@@ -79,14 +95,71 @@ function setAlternates(canonical: string, enabled: boolean) {
 function organizationSchema() {
   const siteUrl = currentSiteUrl();
   return {
-    '@context': 'https://schema.org', '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: 'utaraSU', url: siteUrl, logo: `${siteUrl}/logo.png`, email: 'support@utarasu.com', telephone: '+6281396433364',
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${siteUrl}/#organization`,
+    name: 'utaraSU',
+    url: siteUrl,
+    logo: `${siteUrl}/logo.png`,
+    email: 'madio@utarasu.com',
+    telephone: '+6281585629103',
+    areaServed: 'Sumatera, Indonesia',
     address: { '@type': 'PostalAddress', streetAddress: 'Jl Istiqomah No.42', addressLocality: 'Medan', addressRegion: 'Sumatera Utara', postalCode: '20124', addressCountry: 'ID' },
+    contactPoint: { '@type': 'ContactPoint', telephone: '+6281585629103', email: 'madio@utarasu.com', contactType: 'customer support', availableLanguage: ['Indonesian', 'English'] },
   };
 }
 
 function websiteSchema() {
   const siteUrl = currentSiteUrl();
   return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: siteUrl, name: 'utaraSU', publisher: { '@id': `${siteUrl}/#organization` }, inLanguage: ['id-ID', 'en-US'] };
+}
+
+export function blogIndexStructuredData(canonicalPath: string): unknown[] {
+  const siteUrl = currentSiteUrl();
+  return [
+    organizationSchema(),
+    websiteSchema(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'Blog utaraSU',
+      description: 'Catatan utaraSU tentang proses pilot, SaaS, dan penggunaan AI yang bertanggung jawab.',
+      url: absoluteUrl(canonicalPath),
+      inLanguage: 'id-ID',
+      publisher: { '@id': `${siteUrl}/#organization` },
+    },
+  ];
+}
+
+export function solutionStructuredData(locale: Locale, product: ProductCopy): unknown[] {
+  const siteUrl = currentSiteUrl();
+  const copy = content[locale];
+  const productUrl = absoluteUrl(marketingPath(locale, 'solutions', product.slug));
+  return [
+    organizationSchema(),
+    websiteSchema(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: product.name,
+      description: product.short,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: productUrl,
+      inLanguage: locale === 'id' ? 'id-ID' : 'en-US',
+      areaServed: 'Sumatera, Indonesia',
+      provider: { '@id': `${siteUrl}/#organization` },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: locale === 'id' ? 'Beranda' : 'Home', item: absoluteUrl(marketingPath(locale, 'home')) },
+        { '@type': 'ListItem', position: 2, name: copy.nav.solutions, item: absoluteUrl(marketingPath(locale, 'solutions')) },
+        { '@type': 'ListItem', position: 3, name: product.name, item: productUrl },
+      ],
+    },
+  ];
 }
 
 export function articleStructuredData(post: Post, image: string): unknown[] {
@@ -114,7 +187,7 @@ function setStructuredData(values: unknown[]) {
   }
 }
 
-export function useSeo({ title, description, lang = 'id', canonical, index = true, type = 'website', image, imageAlt, publishedAt, modifiedAt, tags = [], structuredData }: SeoOptions) {
+export function useSeo({ title, description, lang = 'id', canonical, prev, next, index = true, type = 'website', image, imageAlt, publishedAt, modifiedAt, tags = [], structuredData }: SeoOptions) {
   const canonicalPath = canonical || (typeof window === 'undefined' ? '/' : window.location.pathname);
   const resolvedImage = absoluteUrl(image || '/logo.png');
   useEffect(() => {
@@ -147,7 +220,9 @@ export function useSeo({ title, description, lang = 'id', canonical, index = tru
       }
     }
     setCanonical(canonicalPath);
+    setRelationLink('prev', prev);
+    setRelationLink('next', next);
     setAlternates(canonicalPath, canonicalPath.startsWith('/id') || canonicalPath.startsWith('/en'));
     setStructuredData(structuredData || (index ? [organizationSchema(), websiteSchema()] : []));
-  }, [canonicalPath, description, imageAlt, index, lang, modifiedAt, publishedAt, resolvedImage, structuredData, tags, title, type]);
+  }, [canonicalPath, description, imageAlt, index, lang, modifiedAt, next, prev, publishedAt, resolvedImage, structuredData, tags, title, type]);
 }

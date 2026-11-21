@@ -26,12 +26,13 @@ async function staticFile(pathname, response) {
 }
 
 createServer(async (request, response) => {
-  const pathname = new URL(request.url || '/', origin).pathname;
+  const url = new URL(request.url || '/', origin);
+  const pathname = url.pathname;
   if (await staticFile(pathname, response)) return;
-  if (pathname === '/') { response.writeHead(307, { Location: '/id' }); response.end(); return; }
+  if (pathname === '/') { response.writeHead(308, { Location: '/id' }); response.end(); return; }
   if (pathname === '/admin' || pathname.startsWith('/admin/')) { response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow, noarchive' }); response.end(template); return; }
   try {
-    const page = await renderPage(pathname, origin);
+    const page = await renderPage(pathname, origin, url.search);
     response.writeHead(page.status, { 'Content-Type': 'text/html; charset=utf-8' });
     response.end(injectRenderedPage(template, page));
   } catch {

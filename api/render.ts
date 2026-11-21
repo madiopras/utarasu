@@ -8,7 +8,7 @@ interface RenderedPage {
 
 interface RendererModule {
   injectRenderedPage(template: string, page: RenderedPage): string;
-  renderPage(pathname: string, siteUrl: string): Promise<RenderedPage>;
+  renderPage(pathname: string, siteUrl: string, search?: string): Promise<RenderedPage>;
 }
 
 const rendererModulePath = '../.vercel-ssr/entry-server.js';
@@ -26,11 +26,14 @@ function loadTemplate(): Promise<string> {
   return templatePromise;
 }
 
-function pathnameFromRequest(request: Request): string {
+function locationFromRequest(request: Request): { pathname: string; search: string } {
   const url = new URL(request.url);
   const forwarded = url.searchParams.get('path') || '';
-  const pathname = forwarded ? `/${forwarded.replace(/^\/+/, '')}` : '/';
-  return pathname.replace(/\/+$/, '') || '/';
+  const pathname = (forwarded ? `/${forwarded.replace(/^\/+/, '')}` : '/').replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(url.searchParams);
+  params.delete('path');
+  const query = params.toString();
+  return { pathname, search: query ? `?${query}` : '' };
 }
 
 function productionSiteUrl() {
@@ -40,12 +43,12 @@ function productionSiteUrl() {
 export default {
   async fetch(request: Request) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
-    const pathname = pathnameFromRequest(request);
-    if (pathname === '/') return Response.redirect(new URL('/id', request.url), 307);
+    const { pathname, search } = locationFromRequest(request);
+    if (pathname === '/') return Response.redirect(new URL('/id', request.url), 308);
     try {
       const { injectRenderedPage, renderPage } = await loadRenderer();
       const template = await loadTemplate();
-      const page = await renderPage(pathname, productionSiteUrl());
+      const page = await renderPage(pathname, productionSiteUrl(), search);
       const body = injectRenderedPage(template, page);
       return new Response(request.method === 'HEAD' ? null : body, {
         status: page.status,

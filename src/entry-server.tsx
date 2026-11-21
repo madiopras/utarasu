@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { renderToPipeableStream } from 'react-dom/server';
 import App from './App.js';
 import { InitialDataProvider, type PublicInitialData } from './app/initial-data.js';
-import { resolvePublicRoute } from './app/public-routes.js';
+import { BLOG_POSTS_PER_PAGE, parseBlogPageParam, resolvePublicRoute } from './app/public-routes.js';
 import { RouterProvider } from './app/router.js';
 import { getPublishedPostServer, listPublishedPostsServer } from './server/supabase-rest.js';
 import { buildServerSeo } from './server/seo-head.js';
@@ -47,7 +47,7 @@ function renderReact(pathname: string, initialData: PublicInitialData): Promise<
     });
     stream.on('error', reject);
     const { pipe, abort } = renderToPipeableStream(
-      <StrictMode><InitialDataProvider value={initialData}><RouterProvider initialPathname={pathname}><App /></RouterProvider></InitialDataProvider></StrictMode>,
+      <StrictMode><InitialDataProvider value={initialData}><RouterProvider initialPathname={pathname} initialSearch={initialData.search ?? ''}><App /></RouterProvider></InitialDataProvider></StrictMode>,
       {
         onAllReady() { pipe(stream); },
         onError(error) { renderError = error; },
@@ -58,9 +58,18 @@ function renderReact(pathname: string, initialData: PublicInitialData): Promise<
   });
 }
 
-export async function renderPage(pathname: string, siteUrl: string): Promise<RenderedPage> {
-  const initialData = await loadInitialData(pathname);
-  const seo = buildServerSeo(pathname, initialData, siteUrl);
+function normalizedBlogSearch(pathname: string, search: string, initialData: PublicInitialData): string {
+  if (pathname !== '/blog') return '';
+  const { page, isValid } = parseBlogPageParam(search);
+  const totalPages = Math.max(1, Math.ceil((initialData.posts?.length ?? 0) / BLOG_POSTS_PER_PAGE));
+  if (!isValid || page <= 1 || page > totalPages) return '';
+  return `?page=${page}`;
+}
+
+export async function renderPage(pathname: string, siteUrl: string, search = ''): Promise<RenderedPage> {
+  const loaded = await loadInitialData(pathname);
+  const initialData: PublicInitialData = { ...loaded, search: normalizedBlogSearch(pathname, search, loaded) };
+  const seo = buildServerSeo(pathname, initialData, siteUrl, search);
   return { html: await renderReact(pathname, initialData), head: seo.head, lang: seo.lang, status: seo.status, initialData };
 }
 

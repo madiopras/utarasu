@@ -1,15 +1,23 @@
+import { useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Link, Navigate, useParams } from '../app/router.js';
 import { SiteShell } from '../components/SiteShell.js';
 import { content, marketingPath } from '../i18n/content.js';
-import { useSeo } from '../lib/seo.js';
+import { solutionStructuredData, useSeo } from '../lib/seo.js';
 import type { Locale } from '../types.js';
 
 export function SolutionDetailPage({ locale }: { locale: Locale }) {
   const { slug } = useParams();
   const copy = content[locale];
   const product = copy.products.find((item) => item.slug === slug);
-  useSeo({ lang: locale, title: `${product?.name ?? 'Solution'} — utaraSU`, description: product?.short ?? copy.home.solutionsBody, canonical: marketingPath(locale, 'solutions', slug) });
+  const structuredData = useMemo(() => (product ? solutionStructuredData(locale, product) : undefined), [locale, product]);
+  useSeo({
+    lang: locale,
+    title: `${product?.name ?? 'Solution'} — utaraSU`,
+    description: product?.short ?? copy.home.solutionsBody,
+    canonical: marketingPath(locale, 'solutions', slug),
+    structuredData,
+  });
   if (!product) return <Navigate to={marketingPath(locale, 'solutions')} replace />;
   return (
     <SiteShell locale={locale}>

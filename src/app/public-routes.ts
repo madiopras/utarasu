@@ -3,6 +3,22 @@ import type { Locale } from '../types.js';
 
 export type MarketingPage = 'home' | 'about' | 'solutions' | 'contact' | 'privacy';
 
+export const BLOG_POSTS_PER_PAGE = 10;
+
+export function parseBlogPageParam(search: string): { page: number; hasParam: boolean; isValid: boolean } {
+  const params = new URLSearchParams(search);
+  if (!params.has('page')) return { page: 1, hasParam: false, isValid: true };
+  const raw = params.get('page')?.trim() ?? '';
+  if (!/^[1-9]\d*$/.test(raw)) return { page: 1, hasParam: true, isValid: false };
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) return { page: 1, hasParam: true, isValid: false };
+  return { page: parsed, hasParam: true, isValid: true };
+}
+
+export function blogPageHref(page: number): string {
+  return page <= 1 ? '/blog' : `/blog?page=${page}`;
+}
+
 export interface PublicRoute {
   kind: 'marketing' | 'blog-index' | 'blog-article' | 'not-found';
   locale?: Locale;

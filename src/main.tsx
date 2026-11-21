@@ -20,7 +20,7 @@ const initialData = window.__UTARASU_DATA__ ?? null;
 const application = (
   <StrictMode>
     <InitialDataProvider value={initialData}>
-      <RouterProvider initialPathname={initialData?.pathname}>
+      <RouterProvider initialPathname={initialData?.pathname} initialSearch={initialData?.search}>
         <App />
       </RouterProvider>
     </InitialDataProvider>

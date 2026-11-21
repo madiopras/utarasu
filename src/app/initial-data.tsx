@@ -3,6 +3,7 @@ import type { Post, PostSummary } from '../types.js';
 
 export interface PublicInitialData {
   pathname: string;
+  search?: string;
   posts?: PostSummary[];
   post?: Post | null;
   loadError?: boolean;

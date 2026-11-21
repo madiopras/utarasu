@@ -33,7 +33,7 @@ export function BlogArticlePage() {
       {state === 'ready' && !post && <div className="article-loading"><strong>Artikel tidak ditemukan.</strong><Link className="text-link" to="/blog"><ArrowLeft aria-hidden="true" />Kembali ke blog</Link></div>}
       {post && <>
         <header className="article-header"><Link className="back-link" to="/blog"><ArrowLeft aria-hidden="true" />Kembali ke blog</Link><time dateTime={post.published_at || undefined}>{formatDateId(post.published_at)}</time><h1>{post.title}</h1><p>{post.excerpt}</p><p className="article-byline">Oleh {post.author_name || 'Tim utaraSU'}</p>{post.tags.length > 0 && <div className="tag-list">{post.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}</header>
-        {cover && <figure className="article-cover"><img src={cover} alt={post.cover_image_alt || ''} /></figure>}
+        {cover && <figure className="article-cover"><img src={cover} alt={post.cover_image_alt || post.title} width={1600} height={900} /></figure>}
         <article className="article-body"><MarkdownContent>{post.content_md}</MarkdownContent></article>
       </>}
     </main></BlogShell>

@@ -16,7 +16,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
     const message = locale === 'id'
       ? `Halo utaraSU, saya ${form.get('name')} dari ${form.get('organization') || '-'}. Saya tertarik dengan ${form.get('interest')}.\n\nKebutuhan:\n${form.get('message')}`
       : `Hello utaraSU, I am ${form.get('name')} from ${form.get('organization') || '-'}. I am interested in ${form.get('interest')}.\n\nWhat we need:\n${form.get('message')}`;
-    window.open(`https://wa.me/6281396433364?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/6281585629103?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -33,10 +33,10 @@ export function ContactPage({ locale }: { locale: Locale }) {
             <button className="button button--accent" type="submit" disabled={!consent}><MessageCircle aria-hidden="true" />{copy.contact.sendWhatsapp}</button>
           </form>
           <aside className="contact-card">
-            <div><MessageCircle aria-hidden="true" /><a href="https://wa.me/6281396433364">0813 9643 3364</a></div>
-            <div><Mail aria-hidden="true" /><a href="mailto:support@utarasu.com">support@utarasu.com</a></div>
+            <div><MessageCircle aria-hidden="true" /><a href="https://wa.me/6281585629103">0815 8562 9103</a></div>
+            <div><Mail aria-hidden="true" /><a href="mailto:madio@utarasu.com">madio@utarasu.com</a></div>
             <div><MapPin aria-hidden="true" /><address>Jl Istiqomah No.42, Kelurahan Helvetia Timur, Kecamatan Medan Helvetia, Kota Medan 20124</address></div>
-            <a className="button button--outline" href="mailto:support@utarasu.com">{copy.contact.emailUs}<Mail aria-hidden="true" /></a>
+            <a className="button button--outline" href="mailto:madio@utarasu.com">{copy.contact.emailUs}<Mail aria-hidden="true" /></a>
           </aside>
         </section>
       </main>

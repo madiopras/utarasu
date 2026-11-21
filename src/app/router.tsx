@@ -2,32 +2,42 @@ import { createContext, useContext, useEffect, useMemo, useState, type AnchorHTM
 
 interface RouterValue {
   pathname: string;
+  search: string;
   navigate: (to: string, options?: { replace?: boolean }) => void;
 }
 
 const RouterContext = createContext<RouterValue | null>(null);
 
-export function RouterProvider({ children, initialPathname }: { children: ReactNode; initialPathname?: string }) {
+export function RouterProvider({ children, initialPathname, initialSearch }: { children: ReactNode; initialPathname?: string; initialSearch?: string }) {
   const browserPathname = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const browserSearch = typeof window === 'undefined' ? '' : window.location.search;
   const [pathname, setPathname] = useState(initialPathname || browserPathname);
+  const [search, setSearch] = useState(initialPathname ? (initialSearch ?? '') : browserSearch);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const sync = () => setPathname(window.location.pathname);
+    const sync = () => {
+      setPathname(window.location.pathname);
+      setSearch(window.location.search);
+    };
+    sync();
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
 
   const value = useMemo<RouterValue>(() => ({
     pathname,
+    search,
     navigate(to, options) {
       if (typeof window === 'undefined') return;
-      if (to === pathname) return;
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (to === current) return;
       if (options?.replace) window.history.replaceState(null, '', to);
       else window.history.pushState(null, '', to);
       setPathname(window.location.pathname);
+      setSearch(window.location.search);
     },
-  }), [pathname]);
+  }), [pathname, search]);
 
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
@@ -72,8 +82,8 @@ export function Navigate({ to, replace = false }: { to: string; replace?: boolea
 }
 
 export function useLocation() {
-  const { pathname } = useRouter();
-  return { pathname };
+  const { pathname, search } = useRouter();
+  return { pathname, search };
 }
 
 export function useNavigate() {

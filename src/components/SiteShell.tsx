@@ -7,7 +7,7 @@ import type { Locale } from '../types.js';
 const contact = {
   phoneDisplay: '0815 8562 9103',
   phoneHref: 'https://wa.me/6281585629103',
-  email: 'supports@utarasu.com',
+  email: 'madio@utarasu.com',
 };
 
 function localeEquivalent(pathname: string, nextLocale: Locale): string {
