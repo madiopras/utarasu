@@ -1,10 +1,13 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { Post, PostSummary } from '../types.js';
+import type { Category, Post, PostSummary } from '../types.js';
 
 export interface PublicInitialData {
   pathname: string;
   search?: string;
   posts?: PostSummary[];
+  totalPosts?: number;
+  categories?: Category[];
+  relatedPosts?: PostSummary[];
   post?: Post | null;
   loadError?: boolean;
 }

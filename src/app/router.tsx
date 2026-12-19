@@ -66,11 +66,12 @@ export function Link({ to, replace, onClick, target, ...props }: LinkProps) {
 
 interface NavLinkProps extends Omit<LinkProps, 'className'> {
   className?: string | ((state: { isActive: boolean }) => string);
+  end?: boolean;
 }
 
-export function NavLink({ className, to, ...props }: NavLinkProps) {
+export function NavLink({ className, to, end = false, ...props }: NavLinkProps) {
   const { pathname } = useRouter();
-  const isActive = pathname === to || pathname.startsWith(`${to}/`);
+  const isActive = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
   const resolvedClass = typeof className === 'function' ? className({ isActive }) : className;
   return <Link {...props} to={to} className={resolvedClass} aria-current={isActive ? 'page' : props['aria-current']} />;
 }
@@ -90,11 +91,19 @@ export function useNavigate() {
   return useRouter().navigate;
 }
 
-export function useParams(): { slug?: string; id?: string } {
+export function useParams(): { slug?: string; id?: string; category?: string; tag?: string } {
   const { pathname } = useRouter();
   const parts = pathname.split('/').filter(Boolean);
   const decoded = (value: string) => { try { return decodeURIComponent(value); } catch { return ''; } };
-  if (parts[0] === 'blog' && parts[1]) return { slug: decoded(parts[1]) };
+  if (parts[0] === 'blog' && parts[1] === 'kategori' && parts[2] && parts.length === 3) {
+    return { category: decoded(parts[2]).toLowerCase() };
+  }
+  if (parts[0] === 'blog' && parts[1] === 'tag' && parts[2] && parts.length === 3) {
+    return { tag: decoded(parts[2]).toLowerCase() };
+  }
+  if (parts[0] === 'blog' && parts[1] && parts[1] !== 'kategori' && parts[1] !== 'tag' && parts.length === 2) {
+    return { slug: decoded(parts[1]) };
+  }
   if ((parts[0] === 'id' && parts[1] === 'solusi' || parts[0] === 'en' && parts[1] === 'solutions') && parts[2]) return { slug: decoded(parts[2]) };
   if (parts[0] === 'admin' && parts[1] === 'posts' && parts[2] && parts[2] !== 'new') return { id: parts[2] };
   return {};

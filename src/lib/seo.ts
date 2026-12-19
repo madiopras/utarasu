@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import { blogCategoryPath } from '../app/public-routes.js';
 import { content, marketingPath } from '../i18n/content.js';
-import type { Locale, Post, ProductCopy } from '../types.js';
+import type { Category, Locale, Post, ProductCopy } from '../types.js';
 
 export interface SeoOptions {
   title: string;
@@ -10,6 +11,7 @@ export interface SeoOptions {
   prev?: string | null;
   next?: string | null;
   index?: boolean;
+  robots?: string;
   type?: 'website' | 'article';
   image?: string | null;
   imageAlt?: string | null;
@@ -123,10 +125,35 @@ export function blogIndexStructuredData(canonicalPath: string): unknown[] {
       '@context': 'https://schema.org',
       '@type': 'Blog',
       name: 'Blog utaraSU',
-      description: 'Catatan utaraSU tentang proses pilot, SaaS, dan penggunaan AI yang bertanggung jawab.',
+      description: 'Berita AI & teknologi, panduan Vibe Coding, arsitektur software, dan tutorial video AI dari tim utaraSU.',
       url: absoluteUrl(canonicalPath),
       inLanguage: 'id-ID',
       publisher: { '@id': `${siteUrl}/#organization` },
+    },
+  ];
+}
+
+export function blogCategoryStructuredData(category: Category, canonicalPath: string): unknown[] {
+  const siteUrl = currentSiteUrl();
+  return [
+    organizationSchema(),
+    websiteSchema(),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${category.name} — Blog utaraSU`,
+      description: category.description,
+      url: absoluteUrl(canonicalPath),
+      inLanguage: 'id-ID',
+      isPartOf: { '@id': `${siteUrl}/#website` },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Blog', item: `${siteUrl}/blog` },
+        { '@type': 'ListItem', position: 2, name: category.name, item: absoluteUrl(blogCategoryPath(category.slug)) },
+      ],
     },
   ];
 }
@@ -162,17 +189,44 @@ export function solutionStructuredData(locale: Locale, product: ProductCopy): un
   ];
 }
 
-export function articleStructuredData(post: Post, image: string): unknown[] {
+export function articleStructuredData(post: Post, image: string, category?: Category): unknown[] {
   const siteUrl = currentSiteUrl();
   const articleUrl = `${siteUrl}/blog/${post.slug}`;
   const authorName = post.author_name || 'Tim utaraSU';
   const author = authorName.toLowerCase().includes('utarasu')
     ? { '@type': 'Organization', name: authorName, url: `${siteUrl}/id/tentang` }
     : { '@type': 'Person', name: authorName };
+  const blogPosting: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.seo_description || post.excerpt,
+    image: [absoluteUrl(image)],
+    datePublished: post.published_at,
+    dateModified: post.updated_at,
+    author,
+    publisher: { '@id': `${siteUrl}/#organization` },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+    keywords: post.tags.join(', '),
+    inLanguage: 'id-ID',
+  };
+  if (category) blogPosting.articleSection = category.name;
+
+  const breadcrumbItems = category
+    ? [
+        { '@type': 'ListItem', position: 1, name: 'Blog', item: `${siteUrl}/blog` },
+        { '@type': 'ListItem', position: 2, name: category.name, item: `${siteUrl}${blogCategoryPath(category.slug)}` },
+        { '@type': 'ListItem', position: 3, name: post.title, item: articleUrl },
+      ]
+    : [
+        { '@type': 'ListItem', position: 1, name: 'Blog', item: `${siteUrl}/blog` },
+        { '@type': 'ListItem', position: 2, name: post.title, item: articleUrl },
+      ];
+
   return [
     organizationSchema(),
-    { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.seo_description || post.excerpt, image: [absoluteUrl(image)], datePublished: post.published_at, dateModified: post.updated_at, author, publisher: { '@id': `${siteUrl}/#organization` }, mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }, keywords: post.tags.join(', '), inLanguage: 'id-ID' },
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Blog', item: `${siteUrl}/blog` }, { '@type': 'ListItem', position: 2, name: post.title, item: articleUrl }] },
+    blogPosting,
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbItems },
   ];
 }
 
@@ -187,14 +241,15 @@ function setStructuredData(values: unknown[]) {
   }
 }
 
-export function useSeo({ title, description, lang = 'id', canonical, prev, next, index = true, type = 'website', image, imageAlt, publishedAt, modifiedAt, tags = [], structuredData }: SeoOptions) {
+export function useSeo({ title, description, lang = 'id', canonical, prev, next, index = true, robots, type = 'website', image, imageAlt, publishedAt, modifiedAt, tags = [], structuredData }: SeoOptions) {
   const canonicalPath = canonical || (typeof window === 'undefined' ? '/' : window.location.pathname);
   const resolvedImage = absoluteUrl(image || '/logo.png');
+  const resolvedRobots = robots ?? (index ? 'index, follow, max-image-preview:large' : 'noindex, nofollow');
   useEffect(() => {
     document.title = title;
     document.documentElement.lang = lang;
     setMeta('name', 'description', description);
-    setMeta('name', 'robots', index ? 'index, follow, max-image-preview:large' : 'noindex, nofollow');
+    setMeta('name', 'robots', resolvedRobots);
     setMeta('property', 'og:type', type);
     setMeta('property', 'og:site_name', 'utaraSU');
     setMeta('property', 'og:locale', lang === 'id' ? 'id_ID' : 'en_US');
@@ -224,5 +279,5 @@ export function useSeo({ title, description, lang = 'id', canonical, prev, next,
     setRelationLink('next', next);
     setAlternates(canonicalPath, canonicalPath.startsWith('/id') || canonicalPath.startsWith('/en'));
     setStructuredData(structuredData || (index ? [organizationSchema(), websiteSchema()] : []));
-  }, [canonicalPath, description, imageAlt, index, lang, modifiedAt, next, prev, publishedAt, resolvedImage, structuredData, tags, title, type]);
+  }, [canonicalPath, description, imageAlt, index, lang, modifiedAt, next, prev, publishedAt, resolvedImage, resolvedRobots, structuredData, tags, title, type]);
 }

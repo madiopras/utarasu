@@ -25,7 +25,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (serverPosts) return;
-    import('../lib/supabase.js').then(({ listPublishedPosts }) => listPublishedPosts()).then((data) => setPosts(data.slice(0, 3))).catch(() => setPosts([]));
+    import('../lib/supabase.js').then(({ listLatestPublishedPosts }) => listLatestPublishedPosts(3)).then((data) => setPosts(data)).catch(() => setPosts([]));
   }, [serverPosts]);
 
   return (

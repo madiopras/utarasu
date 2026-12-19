@@ -62,6 +62,26 @@ flowchart TD
 
 Mermaid berjalan dengan `securityLevel: strict`. Raw HTML tidak diaktifkan. Syntax diagram yang tidak valid menampilkan error dan sumber diagram di preview sehingga dapat diperbaiki sebelum artikel diterbitkan.
 
+### Callout & Prompt Box
+
+Gunakan blockquote dengan penanda `[!NOTE]`, `[!TIP]`, `[!WARNING]`, atau `[!PROMPT]`. Varian `[!PROMPT]` menyediakan tombol salin prompt sekali klik untuk pembaca:
+
+```markdown
+> [!PROMPT]
+> Buatkan arsitektur modular untuk aplikasi SaaS UMKM Sumatera.
+```
+
+### Embed Video Tutorial
+
+Gunakan fenced code block `video` dengan tautan YouTube atau file `.mp4`/`.webm` HTTPS (baris kedua opsional sebagai keterangan video):
+
+````markdown
+```video
+https://www.youtube.com/watch?v=VIDEO_ID
+Demo pembuatan video AI untuk produk UMKM
+```
+````
+
 ## Spesifikasi cover artikel
 
 Semua cover wajib menggunakan rasio `16:9`.
@@ -106,16 +126,17 @@ Untuk project Supabase yang sudah ada, jalankan migration ini sebelum deploy kod
 ```text
 supabase/migrations/202608040001_allow_svg_blog_covers.sql
 supabase/migrations/202608040002_article_seo_fields.sql
+supabase/migrations/202612190001_blog_categories_and_admin_cms.sql
 ```
 
-`/sitemap.xml` mengambil daftar artikel published langsung dari Supabase. `/robots.txt`, canonical, `hreflang`, Open Graph, Twitter Card, `BlogPosting`, `Organization`, `WebSite`, status 404 nyata, dan metadata artikel tersedia pada HTML awal.
+`/sitemap.xml` mengambil daftar kategori dan artikel published langsung dari Supabase. `/robots.txt`, canonical, `hreflang`, Open Graph, Twitter Card, `BlogPosting`, `CollectionPage`, `SoftwareApplication`, `Organization`, `WebSite`, status 404 nyata, dan metadata artikel tersedia pada HTML awal.
 
 ## Route
 
 - Marketing Indonesia: `/id/*`
 - Marketing Inggris: `/en/*`
-- Blog Indonesia: `/blog/*`
-- CMS: `/admin/posts`
+- Blog Indonesia: `/blog`, `/blog/kategori/:slug`, `/blog/:slug`
+- CMS: `/admin`, `/admin/posts`, `/admin/categories`, `/admin/media`, `/admin/team`
 
 ## Pemeriksaan
 

@@ -12,6 +12,35 @@ export interface ProductCopy {
   capabilities: string[];
 }
 
+export interface Category {
+  slug: string;
+  name: string;
+  description: string;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type ProfileRole = 'admin' | 'editor';
+
+export interface Profile {
+  id: string;
+  display_name: string;
+  role: ProfileRole;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MediaAsset {
+  name: string;
+  path: string;
+  publicUrl: string;
+  size: number | null;
+  mimeType: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export interface Post {
   id: string;
   slug: string;
@@ -19,6 +48,8 @@ export interface Post {
   excerpt: string;
   content_md: string;
   status: 'draft' | 'published' | 'archived';
+  category_slug: string;
+  reading_time_minutes?: number;
   tags: string[];
   cover_image_path: string | null;
   cover_image_alt: string | null;
@@ -35,6 +66,14 @@ export interface Post {
 }
 
 export type PostSummary = Omit<Post, 'content_md'>;
+
+export interface PaginatedPostsResult {
+  posts: PostSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
 
 export interface MarketingCopy {
   locale: Locale;

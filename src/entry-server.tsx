@@ -3,9 +3,22 @@ import { StrictMode } from 'react';
 import { renderToPipeableStream } from 'react-dom/server';
 import App from './App.js';
 import { InitialDataProvider, type PublicInitialData } from './app/initial-data.js';
-import { BLOG_POSTS_PER_PAGE, parseBlogPageParam, resolvePublicRoute } from './app/public-routes.js';
+import {
+  BLOG_POSTS_PER_PAGE,
+  blogSearchString,
+  parseBlogPageParam,
+  parseBlogQueryParam,
+  resolvePublicRoute,
+} from './app/public-routes.js';
 import { RouterProvider } from './app/router.js';
-import { getPublishedPostServer, listPublishedPostsServer } from './server/supabase-rest.js';
+import { DEFAULT_CATEGORIES } from './lib/categories.js';
+import {
+  getPublishedPostServer,
+  listCategoriesServer,
+  listLatestPublishedPostsServer,
+  listPublishedPostsPageServer,
+  listRelatedPostsServer,
+} from './server/supabase-rest.js';
 import { buildServerSeo } from './server/seo-head.js';
 
 export interface RenderedPage {
@@ -16,19 +29,66 @@ export interface RenderedPage {
   initialData: PublicInitialData;
 }
 
-async function loadInitialData(pathname: string): Promise<PublicInitialData> {
+async function loadInitialData(pathname: string, search: string): Promise<PublicInitialData> {
   const route = resolvePublicRoute(pathname);
   try {
-    if (route.kind === 'blog-index' || route.kind === 'marketing' && route.page === 'home') {
-      return { pathname, posts: await listPublishedPostsServer() };
+    if (route.kind === 'marketing' && route.page === 'home') {
+      return { pathname, posts: await listLatestPublishedPostsServer(3) };
     }
+
+    if (route.kind === 'blog-index' || route.kind === 'blog-category' || route.kind === 'blog-tag') {
+      const categories = await listCategoriesServer();
+      const parsedPage = parseBlogPageParam(search);
+      const query = parseBlogQueryParam(search);
+
+      if (route.kind === 'blog-category' && (!route.category || !categories.some((cat) => cat.slug === route.category))) {
+        return { pathname, search: '', categories, posts: [], totalPosts: 0 };
+      }
+      if (!parsedPage.isValid) {
+        return { pathname, search: blogSearchString(1, query), categories, posts: [], totalPosts: 0 };
+      }
+
+      const result = await listPublishedPostsPageServer({
+        page: parsedPage.page,
+        pageSize: BLOG_POSTS_PER_PAGE,
+        category: route.category,
+        tag: route.tag,
+        search: query,
+      });
+
+      const normalizedSearch = parsedPage.page <= result.totalPages
+        ? blogSearchString(parsedPage.page, query)
+        : blogSearchString(1, query);
+
+      return {
+        pathname,
+        search: normalizedSearch,
+        categories,
+        posts: result.posts,
+        totalPosts: result.total,
+      };
+    }
+
     if (route.kind === 'blog-article' && route.slug) {
-      return { pathname, post: await getPublishedPostServer(route.slug) };
+      const [post, categories] = await Promise.all([
+        getPublishedPostServer(route.slug),
+        listCategoriesServer(),
+      ]);
+      const relatedPosts = post ? await listRelatedPostsServer(post, 3) : [];
+      return { pathname, post, categories, relatedPosts };
     }
+
     return { pathname };
   } catch {
-    if (route.kind === 'blog-article') return { pathname, post: null, loadError: true };
-    if (route.kind === 'blog-index' || route.kind === 'marketing' && route.page === 'home') return { pathname, posts: [], loadError: true };
+    if (route.kind === 'blog-article') {
+      return { pathname, post: null, categories: [...DEFAULT_CATEGORIES], relatedPosts: [], loadError: true };
+    }
+    if (route.kind === 'blog-index' || route.kind === 'blog-category' || route.kind === 'blog-tag') {
+      return { pathname, search: '', categories: [...DEFAULT_CATEGORIES], posts: [], totalPosts: 0, loadError: true };
+    }
+    if (route.kind === 'marketing' && route.page === 'home') {
+      return { pathname, posts: [], loadError: true };
+    }
     return { pathname, loadError: true };
   }
 }
@@ -58,17 +118,8 @@ function renderReact(pathname: string, initialData: PublicInitialData): Promise<
   });
 }
 
-function normalizedBlogSearch(pathname: string, search: string, initialData: PublicInitialData): string {
-  if (pathname !== '/blog') return '';
-  const { page, isValid } = parseBlogPageParam(search);
-  const totalPages = Math.max(1, Math.ceil((initialData.posts?.length ?? 0) / BLOG_POSTS_PER_PAGE));
-  if (!isValid || page <= 1 || page > totalPages) return '';
-  return `?page=${page}`;
-}
-
 export async function renderPage(pathname: string, siteUrl: string, search = ''): Promise<RenderedPage> {
-  const loaded = await loadInitialData(pathname);
-  const initialData: PublicInitialData = { ...loaded, search: normalizedBlogSearch(pathname, search, loaded) };
+  const initialData = await loadInitialData(pathname, search);
   const seo = buildServerSeo(pathname, initialData, siteUrl, search);
   return { html: await renderReact(pathname, initialData), head: seo.head, lang: seo.lang, status: seo.status, initialData };
 }
